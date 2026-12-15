@@ -1,0 +1,42 @@
+name: Deploy Astro to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types: [wordpress-publish]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro site
+        env:
+          PUBLIC_WP_URL: https://swift-lavenderblush-wildcat-63.hostingersite.com/cms
+        run: npm run build
+
+      - name: Deploy dist to Hostinger via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./public_html/
+          exclude: |
+            **/cms/**
+            cms/**
