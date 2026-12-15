@@ -18,7 +18,7 @@ const CITY_MAP: Record<string, string> = {
 
 const WP_BASE_URL = (
     import.meta.env.PUBLIC_WP_URL ||
-    "https://swift-lavenderblush-wildcat-63.hostingersite.com"
+    "https://swift-lavenderblush-wildcat-63.hostingersite.com/cms"
 ).replace(/\/+$/, "");
 
 function stripHtml(html = ""): string {
