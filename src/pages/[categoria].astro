@@ -1,0 +1,240 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import AdBannerSlider from "../components/editorial/AdBannerSlider.astro";
+import Footer from "../components/layout/Footer.astro";
+import type { ArticleItem } from "../data/articles";
+import { getAllArticles } from "../lib/wordpress";
+
+export function getStaticPaths() {
+  const categorias = [
+    { slug: "nacional", label: "Noticias Nacionales" },
+    { slug: "entrevistas", label: "Entrevistas" },
+    { slug: "sociales", label: "Sociales" },
+    { slug: "gastronomia", label: "Gastronomía" },
+    { slug: "lifestyle", label: "Lifestyle" },
+    { slug: "branded-content", label: "Branded Content" },
+    { slug: "videos", label: "Videos" },
+  ];
+
+  return categorias.map((c) => ({
+    params: { categoria: c.slug },
+    props: { categoryLabel: c.label, categorySlug: c.slug },
+  }));
+}
+
+const { categoryLabel, categorySlug } = Astro.props;
+
+let allArticles: ArticleItem[] = [];
+try {
+  allArticles = await getAllArticles();
+} catch (error) {
+  console.warn("Error al cargar notas de categoría desde WordPress:", error);
+}
+
+const fallbackItem = {
+  slug: "",
+  title: `Aún no hay notas en ${categoryLabel}`,
+  excerpt: "Publica entradas desde WordPress para verlas en esta sección.",
+  tags: [categoryLabel.toUpperCase()],
+  author: "SOY",
+  date: "",
+  image:
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80",
+};
+
+const matching = allArticles.filter((a) => a.categorySlug === categorySlug);
+
+const orderedSource: ArticleItem[] = [
+  ...matching,
+  ...allArticles.filter((a) => a.categorySlug !== categorySlug),
+];
+
+const cards =
+  orderedSource.length > 0
+    ? orderedSource.map((m) => ({
+        slug: m.slug,
+        title: m.title,
+        excerpt: m.excerpt,
+        tags: m.tags,
+        author: m.author,
+        date: m.date,
+        image: m.image,
+      }))
+    : [fallbackItem];
+
+const pickSlots = (count: number) => {
+  if (cards.length === 0) return [fallbackItem];
+  return Array.from({ length: count }, (_, i) => cards[i % cards.length]);
+};
+
+const topTwo = pickSlots(2);
+const gridSix = pickSlots(6);
+const midFeatured = cards[0] ?? fallbackItem;
+const bottomGrid = pickSlots(8);
+---
+
+<MainLayout title={`${categoryLabel} | SOY`}>
+  <Header />
+  <AdBannerSlider />
+
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
+    <!-- Encabezado de sección -->
+    <div class="border-b-2 border-black pb-2 flex items-center justify-between">
+      <h1 class="text-2xl md:text-3xl font-bold text-neutral-900">
+        {categoryLabel}
+      </h1>
+      <span class="text-xs font-bold uppercase tracking-widest text-soy-red">
+        SOY
+      </span>
+    </div>
+
+    <!-- 1. Dos notas destacadas superiores con texto sobre imagen -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {topTwo.map((item) => (
+        <article class="group relative overflow-hidden bg-neutral-900 min-h-64 md:min-h-72 flex items-end">
+          <a
+            href={item.slug ? `/nota/${item.slug}` : "#"}
+            class="absolute inset-0 block"
+          >
+            <img
+              src={item.image}
+              alt={item.title}
+              class="w-full h-full object-cover opacity-75 group-hover:scale-104 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
+          </a>
+          <div class="relative z-10 p-6 text-white w-full">
+            <h2 class="text-xl md:text-2xl font-bold leading-snug group-hover:text-soy-red transition-colors">
+              <a href={item.slug ? `/nota/${item.slug}` : "#"}>{item.title}</a>
+            </h2>
+            <p class="text-[11px] text-neutral-300 mt-2">
+              <strong class="text-white">{item.author}</strong>
+              {item.date ? ` • ${item.date}` : ""}
+            </p>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <!-- 2. Cuadrícula de 3x2 con etiqueta oscura sobre base -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {gridSix.map((item) => (
+        <article class="group relative overflow-hidden bg-neutral-900 aspect-[16/10] flex items-end">
+          <a
+            href={item.slug ? `/nota/${item.slug}` : "#"}
+            class="absolute inset-0 block"
+          >
+            <img
+              src={item.image}
+              alt={item.title}
+              class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
+          </a>
+          <div class="relative z-10 p-4 text-white w-full">
+            <h3 class="text-base md:text-lg font-bold leading-snug group-hover:text-soy-red transition-colors line-clamp-2">
+              <a href={item.slug ? `/nota/${item.slug}` : "#"}>{item.title}</a>
+            </h3>
+            <p class="text-[10px] text-neutral-300 mt-1">
+              {item.author}
+              {item.date ? ` • ${item.date}` : ""}
+            </p>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <!-- 3. Nota horizontal + bloque lateral -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+      <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-white group">
+        <a
+          href={midFeatured.slug ? `/nota/${midFeatured.slug}` : "#"}
+          class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-56 block"
+        >
+          <img
+            src={midFeatured.image}
+            alt={midFeatured.title}
+            class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+          />
+        </a>
+        <div class="md:col-span-6 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl md:text-2xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+              <a href={midFeatured.slug ? `/nota/${midFeatured.slug}` : "#"}>
+                {midFeatured.title}
+              </a>
+            </h3>
+            <p class="text-xs md:text-sm text-neutral-600 mt-3 leading-relaxed">
+              {midFeatured.excerpt}
+            </p>
+          </div>
+          <p class="text-[11px] text-neutral-500 mt-5">
+            <strong class="text-neutral-800">{midFeatured.author}</strong>
+            {midFeatured.date ? ` • ${midFeatured.date}` : ""}
+          </p>
+        </div>
+      </article>
+
+      <aside class="lg:col-span-3">
+        <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
+          <p class="text-xs font-extrabold uppercase tracking-wider">
+            MEDIA KIT <span class="text-soy-red">2026</span>
+          </p>
+          <p class="text-xs text-neutral-300 mt-2">
+            Edición Especial & espacios comerciales en SOY.
+          </p>
+          <a
+            href="/edicion-impresa"
+            class="inline-block mt-4 bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-4 py-2 transition-colors"
+          >
+            Revista Digital
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 4. Cuadrícula inferior de 4 columnas -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+      {bottomGrid.map((item) => (
+        <article class="group">
+          <a
+            href={item.slug ? `/nota/${item.slug}` : "#"}
+            class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+          >
+            <img
+              src={item.image}
+              alt={item.title}
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </a>
+          <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+            <a href={item.slug ? `/nota/${item.slug}` : "#"}>{item.title}</a>
+          </h3>
+          <p class="text-[11px] text-neutral-500 mt-1.5">
+            <strong class="text-neutral-700">{item.author}</strong>
+            {item.date ? ` • ${item.date}` : ""}
+          </p>
+        </article>
+      ))}
+    </section>
+
+    <!-- 5. Paginación inferior -->
+    <div class="flex items-center justify-center gap-3 pt-4">
+      <a
+        href={`/${categorySlug}`}
+        class="px-4 py-2 text-xs font-semibold text-neutral-500 bg-neutral-100 rounded-xs"
+      >
+        ‹ Anterior
+      </a>
+      <a
+        href={`/${categorySlug}`}
+        class="px-4 py-2 text-xs font-bold text-white bg-soy-red hover:bg-soy-dark rounded-xs transition-colors"
+      >
+        Próximo ›
+      </a>
+    </div>
+  </main>
+
+  <Footer />
+</MainLayout>

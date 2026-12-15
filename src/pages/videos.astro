@@ -1,0 +1,267 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import AdBannerSlider from "../components/editorial/AdBannerSlider.astro";
+import Footer from "../components/layout/Footer.astro";
+
+interface VideoItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  youtubeId?: string;
+  image: string;
+}
+
+const soyVideos: VideoItem[] = [
+  {
+    id: "cena-top-guadalajara",
+    title: "CENA TOP OF THE TOP – SOY",
+    subtitle: "ENTREVISTAS Y ENCUENTROS",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=80",
+  },
+  {
+    id: "soy-restaurant-awards",
+    title: "SOY RESTAURANT AWARDS 2026",
+    subtitle: "GASTRONOMÍA",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    id: "soy-restaurant-awards-monterrey",
+    title: "SOY RESTAURANT AWARDS 2026 – MONTERREY",
+    subtitle: "GASTRONOMÍA Y SOCIALES",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    id: "liderazgo-parques-industriales",
+    title: "DESARROLLO INDUSTRIAL Y CONECTIVIDAD REGIONAL",
+    subtitle: "NEGOCIOS",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    id: "parques-tecnologicos-soy",
+    title: "PARQUES TECNOLÓGICOS: INFRAESTRUCTURA Y PRESTIGIO",
+    subtitle: "BRANDED CONTENT",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    id: "podcast-soy-room",
+    title: "SOY ROOM PODCAST: LÍDERES Y VISIÓN EMPRESARIAL",
+    subtitle: "PODCAST",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80",
+  },
+];
+
+const activeVideo = soyVideos[0];
+---
+
+<MainLayout title="Videos Exclusivos: Entrevistas y Podcast | SOY">
+  <Header />
+  <AdBannerSlider />
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8" data-videos-page>
+    <!-- Encabezado de sección -->
+    <div class="border-b border-neutral-200 pb-2">
+      <h1 class="text-xl md:text-2xl font-sans font-bold text-neutral-900">
+        Videos Exclusivos: Entrevistas y Podcast
+      </h1>
+    </div>
+
+    <!-- Reproductor principal -->
+    <section class="space-y-3">
+      <div
+        data-player-stage
+        class="relative w-full aspect-video bg-neutral-950 overflow-hidden border border-neutral-200 group"
+      >
+        <img
+          data-player-poster
+          src={activeVideo.image}
+          alt={activeVideo.title}
+          class="w-full h-full object-cover"
+        />
+        <div
+          data-player-overlay
+          class="absolute inset-0 bg-black/35 flex flex-col justify-between p-4"
+        >
+          <!-- Barra superior estilo reproductor -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 bg-black/70 px-3 py-1.5 rounded-xs text-white">
+              <span class="w-6 h-6 rounded-full bg-soy-red text-white font-serif font-bold text-xs flex items-center justify-center shrink-0">
+                S
+              </span>
+              <div class="leading-tight">
+                <p
+                  data-player-top-title
+                  class="text-xs sm:text-sm font-bold uppercase tracking-wide"
+                >
+                  {activeVideo.title}
+                </p>
+                <p class="text-[10px] text-neutral-300">SOY</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón central Play -->
+          <div class="flex items-center justify-center">
+            <button
+              type="button"
+              data-play-trigger
+              aria-label="Reproducir video seleccionado"
+              class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl bg-black/80 hover:bg-soy-red text-white flex items-center justify-center shadow-xl transition-colors cursor-pointer"
+            >
+              <span class="text-2xl ml-1">▶</span>
+            </button>
+          </div>
+
+          <!-- Barra inferior -->
+          <div class="space-y-2">
+            <div class="h-1 w-full bg-white/30 overflow-hidden">
+              <div class="h-full w-1/5 bg-soy-red"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-white">
+              <span class="bg-black/70 px-2 py-0.5 rounded-xs font-medium">
+                0:00 / 3:01
+              </span>
+              <span class="bg-black/80 px-2.5 py-1 rounded-xs font-bold uppercase tracking-wider">
+                SOY TV
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor de iframe al reproducir -->
+        <div
+          data-player-iframe-wrap
+          class="hidden absolute inset-0 bg-black"
+        ></div>
+      </div>
+
+      <h2
+        data-player-main-title
+        class="text-base md:text-lg font-sans font-extrabold uppercase tracking-wide text-neutral-900"
+      >
+        {activeVideo.title}
+      </h2>
+    </section>
+
+    <!-- Cuadrícula de videos (3 columnas) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 pt-2">
+      {soyVideos.map((vid, idx) => (
+        <article
+          data-video-card
+          data-index={idx}
+          data-title={vid.title}
+          data-image={vid.image}
+          data-youtube={vid.youtubeId || ""}
+          class="group cursor-pointer flex flex-col"
+        >
+          <div class="relative overflow-hidden bg-neutral-900 aspect-video mb-2.5">
+            <img
+              src={vid.image}
+              alt={vid.title}
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+              <span class="w-11 h-11 rounded-full bg-black/75 group-hover:bg-soy-red text-white flex items-center justify-center text-sm transition-colors">
+                ▶
+              </span>
+            </div>
+            <span
+              data-now-playing
+              class={`absolute bottom-2 right-2 bg-black/85 text-white text-[10px] font-semibold px-2 py-0.5 rounded-xs ${
+                idx === 0 ? "" : "hidden"
+              }`}
+            >
+              Now Playing
+            </span>
+          </div>
+          <h3 class="text-xs md:text-sm font-sans font-bold uppercase tracking-tight text-neutral-900 group-hover:text-soy-red transition-colors leading-snug">
+            {vid.title}
+          </h3>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</MainLayout>
+
+<script is:inline>
+  (() => {
+    const page = document.querySelector("[data-videos-page]");
+    if (!page) return;
+
+    const cards = Array.from(page.querySelectorAll("[data-video-card]"));
+    const poster = page.querySelector("[data-player-poster]");
+    const topTitle = page.querySelector("[data-player-top-title]");
+    const mainTitle = page.querySelector("[data-player-main-title]");
+    const overlay = page.querySelector("[data-player-overlay]");
+    const iframeWrap = page.querySelector("[data-player-iframe-wrap]");
+    const playBtn = page.querySelector("[data-play-trigger]");
+
+    let currentVideo = cards[0]
+      ? {
+          title: cards[0].getAttribute("data-title") || "",
+          image: cards[0].getAttribute("data-image") || "",
+          youtube: cards[0].getAttribute("data-youtube") || "",
+        }
+      : null;
+
+    const selectVideo = (card, autoplay = false) => {
+      const idx = Number(card.getAttribute("data-index")) || 0;
+      const title = card.getAttribute("data-title") || "";
+      const image = card.getAttribute("data-image") || "";
+      const youtube = card.getAttribute("data-youtube") || "";
+
+      currentVideo = { title, image, youtube };
+
+      if (poster) poster.setAttribute("src", image);
+      if (topTitle) topTitle.textContent = title;
+      if (mainTitle) mainTitle.textContent = title;
+
+      cards.forEach((c, i) => {
+        const badge = c.querySelector("[data-now-playing]");
+        badge?.classList.toggle("hidden", i !== idx);
+      });
+
+      if (autoplay && youtube && iframeWrap && overlay) {
+        iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${youtube}?autoplay=1" title="${title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        iframeWrap.classList.remove("hidden");
+        overlay.classList.add("hidden");
+      } else if (iframeWrap && overlay) {
+        iframeWrap.innerHTML = "";
+        iframeWrap.classList.add("hidden");
+        overlay.classList.remove("hidden");
+      }
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        selectVideo(card, false);
+        page.querySelector("[data-player-stage]")?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      });
+    });
+
+    playBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!currentVideo?.youtube || !iframeWrap || !overlay) return;
+      iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${currentVideo.youtube}?autoplay=1" title="${currentVideo.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      iframeWrap.classList.remove("hidden");
+      overlay.classList.add("hidden");
+    });
+  })();
+</script>

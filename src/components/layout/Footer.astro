@@ -1,0 +1,141 @@
+---
+const plazas = ["La Laguna", "Durango"];
+const secciones = [
+  "Nacional",
+  "Entrevistas",
+  "Sociales",
+  "Gastronomía",
+  "Lifestyle",
+  "Branded Content",
+  "Videos",
+];
+const anioActual = new Date().getFullYear();
+---
+
+<footer class="bg-soy-black text-white border-t-4 border-soy-red">
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-neutral-800">
+      <!-- Marca y descripción -->
+      <div class="lg:col-span-4 space-y-4">
+        <a href="/" class="inline-flex items-center">
+          <img
+            src="/brand/logo-soy.png"
+            alt="SOY"
+            class="h-11 w-auto object-contain"
+          />
+        </a>
+        <p class="text-sm text-neutral-300 leading-relaxed max-w-sm">
+          Plataforma editorial dedicada a líderes, negocios, eventos sociales,
+          gastronomía y estilo de vida.
+        </p>
+        <div class="flex items-center gap-3 pt-1 text-xs uppercase tracking-wider text-neutral-400">
+          <a href="#facebook" class="hover:text-soy-red transition-colors">
+            Facebook
+          </a>
+          <span>•</span>
+          <a href="#instagram" class="hover:text-soy-red transition-colors">
+            Instagram
+          </a>
+          <span>•</span>
+          <a href="#x" class="hover:text-soy-red transition-colors">
+            X
+          </a>
+          <span>•</span>
+          <a href="#youtube" class="hover:text-soy-red transition-colors">
+            YouTube
+          </a>
+          <span>•</span>
+          <a href="#tiktok" class="hover:text-soy-red transition-colors">
+            TikTok
+          </a>
+        </div>
+      </div>
+
+      <!-- Secciones -->
+      <div class="lg:col-span-3">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-soy-red mb-4">
+          Secciones
+        </h3>
+        <ul class="space-y-2.5 text-sm text-neutral-300">
+          {secciones.map((sec) => (
+            <li>
+              <a
+                href={`/${sec
+                  .toLowerCase()
+                  .normalize("NFD")
+                  .replace(/[\u0300-\u036f]/g, "")
+                  .replace(/\s+/g, "-")}`}
+                class="hover:text-white transition-colors"
+              >
+                {sec}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Ciudades -->
+      <div class="lg:col-span-2">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-soy-red mb-4">
+          Plazas
+        </h3>
+        <ul class="space-y-2.5 text-sm text-neutral-300">
+          {plazas.map((plaza) => (
+            <li>
+              <a
+                href={`/${plaza
+                  .toLowerCase()
+                  .normalize("NFD")
+                  .replace(/[\u0300-\u036f]/g, "")
+                  .replace(/\s+/g, "-")}`}
+                class="hover:text-white transition-colors"
+              >
+                {plaza}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Revista Digital y Contacto -->
+      <div class="lg:col-span-3 space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-soy-red mb-4">
+          Edición Mensual
+        </h3>
+        <p class="text-sm text-neutral-300">
+          Consulta las portadas del mes y solicita nuestro Media Kit comercial.
+        </p>
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+          <a
+            href="/edicion-impresa"
+            class="inline-block text-center bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 transition-colors"
+          >
+            Ver Revista Digital
+          </a>
+          <a
+            href="#media-kit"
+            class="inline-block text-center border border-neutral-700 hover:border-white text-neutral-200 text-xs font-semibold uppercase tracking-wider px-4 py-2.5 transition-colors"
+          >
+            Media Kit
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Base legal -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+      <p>© {anioActual} SOY. Todos los derechos reservados.</p>
+      <div class="flex items-center gap-5">
+        <a href="/aviso-privacidad" class="hover:text-white transition-colors">
+          Aviso de Privacidad
+        </a>
+        <a href="/terminos" class="hover:text-white transition-colors">
+          Términos de Uso
+        </a>
+        <a href="/contacto" class="hover:text-white transition-colors">
+          Contacto
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

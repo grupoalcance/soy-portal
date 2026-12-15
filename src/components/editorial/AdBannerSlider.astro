@@ -1,0 +1,172 @@
+---
+interface Slide {
+  image: string;
+  alt: string;
+  href: string;
+  tag?: string;
+}
+
+interface Props {
+  slides?: Slide[];
+  intervalMs?: number;
+}
+
+const defaultSlides: Slide[] = [
+  {
+    image:
+      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1400&q=80",
+    alt: "Hospitalidad y experiencia ejecutiva",
+    href: "#branded-content",
+    tag: "Patrocinado",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80",
+    alt: "Gastronomía y experiencias exclusivas",
+    href: "#gastronomia",
+    tag: "Especial",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1400&q=80",
+    alt: "Encuentros y eventos empresariales SOY",
+    href: "#sociales",
+    tag: "SOY",
+  },
+];
+
+const { slides = defaultSlides, intervalMs = 4500 } = Astro.props;
+---
+
+<section
+  aria-label="Banner rotativo"
+  class="w-full bg-white border-b border-neutral-200 py-5"
+  data-ad-slider
+  data-interval={intervalMs}
+>
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="relative overflow-hidden bg-white border border-neutral-200 shadow-xs">
+      <!-- Slides (soporta JPG, PNG, WebP y GIFs animados) -->
+      <div class="relative h-28 sm:h-36 md:h-40 w-full">
+        {slides.map((slide, idx) => (
+          <a
+            href={slide.href}
+            data-slide
+            class={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${
+              idx === 0
+                ? "opacity-100 z-10"
+                : "opacity-0 z-0 pointer-events-none"
+            }`}
+          >
+            <img
+              src={slide.image}
+              alt={slide.alt}
+              loading={idx === 0 ? "eager" : "lazy"}
+              class="w-full h-full object-cover"
+            />
+            {slide.tag && (
+              <span class="absolute top-2 left-2 bg-soy-red text-white text-[10px] font-bold uppercase tracking-widest px-2 py-0.5">
+                {slide.tag}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+
+      <!-- Controles inferior derecho -->
+      {slides.length > 1 && (
+        <div class="absolute bottom-2 right-2 z-20 flex items-center gap-1.5 bg-black/65 px-2 py-1 rounded-xs">
+          <button
+            type="button"
+            data-prev
+            aria-label="Banner anterior"
+            class="text-white hover:text-soy-red text-xs px-1 cursor-pointer leading-none"
+          >
+            ‹
+          </button>
+          <div class="flex items-center gap-1">
+            {slides.map((_, idx) => (
+              <button
+                type="button"
+                data-dot={idx}
+                aria-label={`Ir al banner ${idx + 1}`}
+                class={`w-2 h-2 rounded-full transition-colors cursor-pointer ${
+                  idx === 0 ? "bg-soy-red" : "bg-white/60 hover:bg-white"
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            data-next
+            aria-label="Banner siguiente"
+            class="text-white hover:text-soy-red text-xs px-1 cursor-pointer leading-none"
+          >
+            ›
+          </button>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const sliders = document.querySelectorAll("[data-ad-slider]");
+    sliders.forEach((slider) => {
+      const slideEls = Array.from(slider.querySelectorAll("[data-slide]"));
+      const dotEls = Array.from(slider.querySelectorAll("[data-dot]"));
+      if (slideEls.length <= 1) return;
+
+      let current = 0;
+      const interval = Number(slider.getAttribute("data-interval")) || 4500;
+
+      const showSlide = (index) => {
+        current = (index + slideEls.length) % slideEls.length;
+        slideEls.forEach((el, i) => {
+          const active = i === current;
+          el.classList.toggle("opacity-100", active);
+          el.classList.toggle("z-10", active);
+          el.classList.toggle("opacity-0", !active);
+          el.classList.toggle("z-0", !active);
+          el.classList.toggle("pointer-events-none", !active);
+        });
+        dotEls.forEach((dot, i) => {
+          const active = i === current;
+          dot.classList.toggle("bg-soy-red", active);
+          dot.classList.toggle("bg-white/60", !active);
+        });
+      };
+
+      let timer = setInterval(() => showSlide(current + 1), interval);
+      const resetTimer = () => {
+        clearInterval(timer);
+        timer = setInterval(() => showSlide(current + 1), interval);
+      };
+
+      slider.querySelector("[data-prev]")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSlide(current - 1);
+        resetTimer();
+      });
+
+      slider.querySelector("[data-next]")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showSlide(current + 1);
+        resetTimer();
+      });
+
+      dotEls.forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+          e.preventDefault();
+          const idx = Number(dot.getAttribute("data-dot"));
+          showSlide(idx);
+          resetTimer();
+        });
+      });
+
+      slider.addEventListener("mouseenter", () => clearInterval(timer));
+      slider.addEventListener("mouseleave", resetTimer);
+    });
+  })();
+</script>

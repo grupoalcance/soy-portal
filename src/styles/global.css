@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-soy-red: #D31F26;
+    --color-soy-dark: #A6151B;
+    --color-soy-black: #111111;
+    --color-soy-paper: #F8F8F6;
+    --color-soy-muted: #6B6B6B;
+
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        color: var(--color-soy-black);
+        background-color: #ffffff;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-serif);
+        letter-spacing: -0.015em;
+    }
+}

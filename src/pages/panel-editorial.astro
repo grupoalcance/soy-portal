@@ -1,0 +1,460 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+---
+
+<MainLayout title="Panel Editorial | SOY">
+  <Header />
+
+  <main style="max-width: 820px; margin: 0 auto; padding: 36px 16px;" data-soy-panel>
+    <div style="border-bottom: 2px solid #000000; padding-bottom: 14px; margin-bottom: 24px;">
+      <span style="color: #D31F26; font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; display: block;">
+        — Panel Editorial SOY
+      </span>
+      <h1 style="font-size: 30px; font-weight: 700; color: #111111; margin: 4px 0;">
+        Cargar Notas y Revistas
+      </h1>
+      <p style="font-size: 13px; color: #525252; margin: 0;">
+        Selecciona las imágenes de la nota para subirlas automáticamente a <code>public/img/notas/</code> y preparar el registro.
+      </p>
+    </div>
+
+    <!-- Pestañas -->
+    <div style="display: flex; gap: 10px; margin-bottom: 24px;">
+      <button
+        type="button"
+        data-tab="nota"
+        style="padding: 10px 18px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background-color: #D31F26; color: #ffffff; border: 1px solid #D31F26; cursor: pointer;"
+      >
+        Nota
+      </button>
+      <button
+        type="button"
+        data-tab="revista"
+        style="padding: 10px 18px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background-color: #ffffff; color: #111111; border: 1px solid #d4d4d4; cursor: pointer;"
+      >
+        Revista
+      </button>
+    </div>
+
+    <!-- Formulario de Nota -->
+    <form
+      data-form="nota"
+      style="background-color: #ffffff; border: 1px solid #e5e5e5; padding: 24px; box-sizing: border-box;"
+    >
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Título de la nota *
+        </label>
+        <input
+          type="text"
+          name="title"
+          required
+          placeholder="Escribe el encabezado de la nota"
+          style="width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+        />
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Plaza / Ciudad y Sección
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <select
+            name="city"
+            style="flex: 1 1 200px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          >
+            <option value="La Laguna">La Laguna</option>
+            <option value="Durango">Durango</option>
+          </select>
+
+          <select
+            name="category"
+            style="flex: 1 1 200px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          >
+            <option value="Noticias">Noticias</option>
+            <option value="Entrevistas">Entrevistas</option>
+            <option value="Sociales">Sociales</option>
+            <option value="Gastronomía">Gastronomía</option>
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="Branded Content">Branded Content</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Autor y Fecha
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <input
+            type="text"
+            name="author"
+            value="SOY Redacción"
+            style="flex: 1 1 200px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          />
+          <input
+            type="text"
+            name="date"
+            value="11 diciembre, 2026"
+            style="flex: 1 1 200px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          />
+        </div>
+      </div>
+
+      <!-- 1. Imagen principal de portada -->
+      <div style="margin-bottom: 16px; padding: 14px; background-color: #fafafa; border: 1px solid #e5e5e5;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Imagen de portada (principal)
+        </label>
+        <input
+          type="file"
+          accept="image/*"
+          data-cover-file
+          style="display: block; width: 100%; font-size: 13px; color: #262626; margin-bottom: 8px;"
+        />
+        <input
+          type="text"
+          name="image"
+          data-cover-path
+          placeholder="/img/notas/portada-nota.jpg"
+          style="width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box; margin-bottom: 8px;"
+        />
+        <input
+          type="text"
+          name="caption"
+          placeholder="Pie de foto de portada (opcional)"
+          style="width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+        />
+        <div data-cover-preview style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- 2. Imágenes adicionales de la nota -->
+      <div style="margin-bottom: 16px; padding: 14px; background-color: #fafafa; border: 1px solid #e5e5e5;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Imágenes adicionales de la nota (puedes seleccionar varias)
+        </label>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          data-gallery-files
+          style="display: block; width: 100%; font-size: 13px; color: #262626; margin-bottom: 8px;"
+        />
+        <textarea
+          name="gallery"
+          data-gallery-paths
+          rows="2"
+          placeholder="/img/notas/foto-1.jpg&#10;/img/notas/foto-2.jpg"
+          style="width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box; resize: vertical;"
+        ></textarea>
+        <div data-gallery-preview style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;"></div>
+      </div>
+
+      <p data-upload-status style="font-size: 12px; font-weight: 600; color: #525252; margin: 0 0 14px 0;"></p>
+
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Resumen o texto de la nota *
+        </label>
+        <textarea
+          name="excerpt"
+          rows="4"
+          required
+          placeholder="Escribe aquí el resumen o contenido breve de la nota..."
+          style="width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box; resize: vertical;"
+        ></textarea>
+      </div>
+
+      <button
+        type="submit"
+        style="width: 100%; background-color: #D31F26; color: #ffffff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px; border: none; cursor: pointer;"
+      >
+        Preparar registro de nota
+      </button>
+    </form>
+
+    <!-- Formulario de Revista -->
+    <form
+      data-form="revista"
+      style="display: none; background-color: #ffffff; border: 1px solid #e5e5e5; padding: 24px; box-sizing: border-box;"
+    >
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Título de la edición *
+        </label>
+        <input
+          type="text"
+          name="title"
+          required
+          placeholder="Ej. Soy Laguna - Diciembre 2026"
+          style="width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+        />
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Plaza y Año
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <select
+            name="city"
+            style="flex: 1 1 200px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          >
+            <option value="laguna">La Laguna</option>
+            <option value="durango">Durango</option>
+          </select>
+          <input
+            type="text"
+            name="year"
+            value="2026"
+            style="flex: 1 1 140px; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+          />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Portada (en public/img)
+        </label>
+        <input
+          type="text"
+          name="cover"
+          placeholder="/img/revistas/portada.png"
+          style="width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+        />
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #262626; margin-bottom: 6px;">
+          Archivo PDF (en public/pdf) *
+        </label>
+        <input
+          type="text"
+          name="pdf"
+          required
+          placeholder="/pdf/soylaguna/edicion.pdf"
+          style="width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #d4d4d4; color: #111111; background: #ffffff; box-sizing: border-box;"
+        />
+      </div>
+
+      <button
+        type="submit"
+        style="width: 100%; background-color: #D31F26; color: #ffffff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px; border: none; cursor: pointer;"
+      >
+        Preparar registro de revista
+      </button>
+    </form>
+
+    <!-- Resumen del registro preparado -->
+    <div
+      data-preview-box
+      style="display: none; margin-top: 24px; background-color: #fafafa; border: 1px solid #d4d4d4; padding: 20px; box-sizing: border-box;"
+    >
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+        <strong style="font-size: 14px; color: #111111;">Registro preparado</strong>
+        <button
+          type="button"
+          data-download-json
+          style="background-color: #111111; color: #ffffff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 7px 12px; border: none; cursor: pointer;"
+        >
+          Descargar JSON
+        </button>
+      </div>
+      <pre
+        data-preview-text
+        style="margin: 0; font-size: 12px; color: #262626; background: #ffffff; border: 1px solid #e5e5e5; padding: 12px; white-space: pre-wrap; word-break: break-word;"
+      ></pre>
+    </div>
+  </main>
+
+  <Footer />
+</MainLayout>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-soy-panel]");
+    if (!root) return;
+
+    const tabs = Array.from(root.querySelectorAll("[data-tab]"));
+    const notaForm = root.querySelector('[data-form="nota"]');
+    const revistaForm = root.querySelector('[data-form="revista"]');
+    const coverFileInput = root.querySelector("[data-cover-file]");
+    const coverPathInput = root.querySelector("[data-cover-path]");
+    const coverPreview = root.querySelector("[data-cover-preview]");
+    const galleryFilesInput = root.querySelector("[data-gallery-files]");
+    const galleryPathsTextarea = root.querySelector("[data-gallery-paths]");
+    const galleryPreview = root.querySelector("[data-gallery-preview]");
+    const statusEl = root.querySelector("[data-upload-status]");
+    const previewBox = root.querySelector("[data-preview-box]");
+    const previewText = root.querySelector("[data-preview-text]");
+    const downloadBtn = root.querySelector("[data-download-json]");
+
+    let latestPayload = null;
+    let latestFilename = "registro-soy.json";
+
+    const slugify = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "registro-soy";
+
+    const uploadFiles = async (fileList) => {
+      const fd = new FormData();
+      Array.from(fileList).forEach((f) => fd.append("files", f));
+      const res = await fetch("/api/upload-image", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "No se pudo subir la imagen.");
+      }
+      return data.paths || [];
+    };
+
+    const renderCoverThumb = (url) => {
+      if (!coverPreview) return;
+      coverPreview.innerHTML = url
+        ? `<img src="${url}" alt="Portada" style="width: 140px; height: 90px; object-fit: cover; border: 1px solid #d4d4d4;" />`
+        : "";
+    };
+
+    const renderGalleryThumbs = (urls) => {
+      if (!galleryPreview) return;
+      galleryPreview.innerHTML = (urls || [])
+        .map(
+          (u) =>
+            `<img src="${u}" alt="Galería" style="width: 84px; height: 64px; object-fit: cover; border: 1px solid #d4d4d4;" />`,
+        )
+        .join("");
+    };
+
+    coverFileInput?.addEventListener("change", async () => {
+      if (!coverFileInput.files || coverFileInput.files.length === 0) return;
+      if (statusEl) statusEl.textContent = "Subiendo imagen de portada a public/img/notas...";
+      try {
+        const [saved] = await uploadFiles(coverFileInput.files);
+        if (saved && coverPathInput) {
+          coverPathInput.value = saved;
+          renderCoverThumb(saved);
+        }
+        if (statusEl) statusEl.textContent = `Portada guardada en ${saved}`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || "Error al subir portada.";
+      }
+    });
+
+    galleryFilesInput?.addEventListener("change", async () => {
+      if (!galleryFilesInput.files || galleryFilesInput.files.length === 0) return;
+      if (statusEl) statusEl.textContent = "Subiendo imágenes adicionales a public/img/notas...";
+      try {
+        const savedList = await uploadFiles(galleryFilesInput.files);
+        const existing = (galleryPathsTextarea?.value || "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        const combined = [...existing, ...savedList];
+        if (galleryPathsTextarea) {
+          galleryPathsTextarea.value = combined.join("\n");
+        }
+        renderGalleryThumbs(combined);
+        if (statusEl) {
+          statusEl.textContent = `Se subieron ${savedList.length} imagen(es) a public/img/notas/`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || "Error al subir imágenes.";
+      }
+    });
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-tab");
+        tabs.forEach((b) => {
+          const active = b.getAttribute("data-tab") === mode;
+          b.style.backgroundColor = active ? "#D31F26" : "#ffffff";
+          b.style.color = active ? "#ffffff" : "#111111";
+          b.style.borderColor = active ? "#D31F26" : "#d4d4d4";
+        });
+        if (notaForm) notaForm.style.display = mode === "nota" ? "block" : "none";
+        if (revistaForm) revistaForm.style.display = mode === "revista" ? "block" : "none";
+      });
+    });
+
+    const showRecord = (obj, filename) => {
+      latestPayload = obj;
+      latestFilename = filename;
+      if (previewText) previewText.textContent = JSON.stringify(obj, null, 2);
+      if (previewBox) previewBox.style.display = "block";
+    };
+
+    notaForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(notaForm);
+      const title = String(fd.get("title") || "").trim();
+      const city = String(fd.get("city") || "La Laguna").trim();
+      const category = String(fd.get("category") || "Noticias").trim();
+      const author = String(fd.get("author") || "SOY Redacción").trim();
+      const date = String(fd.get("date") || "").trim();
+      const image = String(fd.get("image") || "").trim();
+      const caption = String(fd.get("caption") || "").trim();
+      const gallery = String(fd.get("gallery") || "")
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const excerpt = String(fd.get("excerpt") || "").trim();
+
+      const record = {
+        slug: slugify(title),
+        title,
+        excerpt,
+        category,
+        city,
+        tags: [city.toUpperCase(), category.toUpperCase()],
+        articleTags: [category, city],
+        author,
+        date,
+        image,
+        caption,
+        gallery,
+      };
+      showRecord(record, `nota-${slugify(title)}.json`);
+    });
+
+    revistaForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(revistaForm);
+      const title = String(fd.get("title") || "").trim();
+      const city = String(fd.get("city") || "laguna").trim();
+      const year = String(fd.get("year") || "2026").trim();
+      const cover = String(fd.get("cover") || "").trim();
+      const pdf = String(fd.get("pdf") || "").trim();
+
+      const record = {
+        id: Date.now() % 100000,
+        title,
+        city,
+        year,
+        cover,
+        pdf,
+      };
+      showRecord(record, `revista-${slugify(title)}.json`);
+    });
+
+    downloadBtn?.addEventListener("click", () => {
+      if (!latestPayload) return;
+      const blob = new Blob([JSON.stringify(latestPayload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = latestFilename;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  })();
+</script>

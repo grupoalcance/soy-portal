@@ -1,0 +1,505 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import AdBannerSlider from "../components/editorial/AdBannerSlider.astro";
+import Footer from "../components/layout/Footer.astro";
+import { revistasPorPlaza } from "../data/revistas";
+
+const years = ["todos", "2026", "2025", "2024", "2023", "2022"];
+---
+
+<MainLayout title="Revista Digital | SOY">
+  <Header />
+  <AdBannerSlider />
+
+  <main class="max-w-7xl mx-auto px-4 py-10 space-y-8" data-soy-kiosco>
+    <!-- Encabezado de sección -->
+    <div class="text-center space-y-2 border-b border-neutral-200 pb-5">
+      <span class="text-soy-red font-bold text-xs tracking-widest uppercase">
+        — Ediciones Digitales
+      </span>
+      <h1
+        data-kiosco-title
+        class="text-3xl md:text-4xl font-bold text-neutral-900"
+      >
+        Revista Soy Laguna
+      </h1>
+      <p class="text-neutral-600 max-w-2xl mx-auto text-sm leading-relaxed">
+        Explora las ediciones impresas y digitales. Haz clic sobre cualquier
+        portada para hojear la revista completa.
+      </p>
+    </div>
+
+    <!-- Pestañas de plaza: solo La Laguna y Durango -->
+    <div class="flex flex-wrap items-center justify-center gap-2.5">
+      <button
+        type="button"
+        data-plaza-btn="laguna"
+        class="px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition bg-soy-red text-white border border-soy-red cursor-pointer"
+      >
+        Soy Laguna
+      </button>
+      <button
+        type="button"
+        data-plaza-btn="durango"
+        class="px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition border border-neutral-200 bg-white text-neutral-700 hover:text-soy-red hover:border-soy-red cursor-pointer"
+      >
+        Soy Durango
+      </button>
+    </div>
+
+    <!-- Filtros por año -->
+    <div class="flex flex-wrap items-center justify-center gap-6 border-b border-neutral-200 pb-4">
+      {years.map((yr, idx) => (
+        <button
+          type="button"
+          data-year-btn={yr}
+          class={`text-sm uppercase tracking-wider transition cursor-pointer ${
+            idx === 0
+              ? "font-extrabold text-soy-red border-b-2 border-soy-red pb-1"
+              : "font-bold text-neutral-400 hover:text-neutral-900"
+          }`}
+        >
+          {yr === "todos" ? "TODOS" : yr}
+        </button>
+      ))}
+    </div>
+
+    <!-- Grilla de portadas -->
+    <div
+      id="grid-portadas"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7"
+    ></div>
+  </main>
+
+  <Footer />
+</MainLayout>
+
+<!-- Modal flotante fuera del flujo principal -->
+<div
+  id="revista-modal"
+  style="display: none; position: fixed; inset: 0; z-index: 9999; background-color: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;"
+>
+  <div style="background-color: #ffffff; width: 100%; max-width: 1160px; height: 90vh; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+    <!-- Barra superior del modal -->
+    <div class="px-5 py-3.5 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3 bg-white shrink-0">
+      <div class="min-w-0">
+        <span class="text-soy-red font-bold text-[10px] tracking-widest uppercase block">
+          — Lector de Revista Digital SOY
+        </span>
+        <h2
+          id="modal-title"
+          class="text-base sm:text-xl font-bold text-neutral-900 truncate"
+        >
+          Edición Especial
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a
+          id="modal-download"
+          href="#"
+          download=""
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-soy-red hover:bg-soy-dark text-white px-4 py-2 rounded-xs font-bold text-xs uppercase tracking-wider transition-colors"
+        >
+          Descargar PDF
+        </a>
+        <button
+          type="button"
+          id="modal-close"
+          aria-label="Cerrar visor"
+          class="w-9 h-9 rounded-full bg-neutral-100 hover:bg-soy-red hover:text-white text-neutral-700 font-bold transition flex items-center justify-center text-base cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Área de lectura tipo libro -->
+    <div class="flex-grow w-full bg-neutral-900 overflow-auto flex items-center justify-center p-3 sm:p-5 relative">
+      <div
+        id="book-spread"
+        class="flex items-center justify-center w-full h-full max-w-full shadow-2xl relative"
+      >
+        <canvas
+          id="modal-pdf-left"
+          style="max-width: 48%; max-height: 74vh; width: auto; height: auto;"
+          class="bg-white object-contain"
+        ></canvas>
+        <div
+          id="book-spine"
+          class="hidden w-[2px] h-[74vh] max-h-[74vh] bg-black/30 shadow-[0_0_12px_rgba(0,0,0,0.75)] z-10 shrink-0"
+        ></div>
+        <canvas
+          id="modal-pdf-right"
+          style="max-width: 48%; max-height: 74vh; width: auto; height: auto;"
+          class="hidden bg-white object-contain"
+        ></canvas>
+      </div>
+
+      <div
+        id="modal-fallback"
+        class="hidden max-w-md w-full bg-white text-neutral-900 rounded-xl p-5 text-center space-y-3 shadow-xl"
+      >
+        <img
+          id="modal-fallback-img"
+          src=""
+          alt=""
+          class="w-44 aspect-[3/4] object-cover mx-auto rounded-md border border-neutral-200"
+        />
+        <p
+          id="modal-fallback-title"
+          class="font-bold text-base text-neutral-900"
+        ></p>
+        <p class="text-xs text-neutral-600 leading-relaxed">
+          El archivo PDF de esta edición aún no está cargado en la carpeta{" "}
+          <code class="bg-neutral-100 px-1 py-0.5 rounded">public/pdf</code>.
+          Cuando lo subas, aparecerán aquí todas sus páginas para hojear.
+        </p>
+      </div>
+    </div>
+
+    <!-- Controles de páginas en la parte inferior -->
+    <div class="px-5 py-2.5 bg-neutral-100 border-t border-neutral-200 flex items-center justify-between text-xs text-neutral-700 shrink-0">
+      <button
+        type="button"
+        id="prev-page-btn"
+        class="px-3 py-1 bg-white border border-neutral-300 rounded-xs font-semibold hover:border-soy-red hover:text-soy-red disabled:opacity-40 cursor-pointer"
+      >
+        ← Página anterior
+      </button>
+      <span id="page-indicator" class="font-bold">
+        Página 1 de 1
+      </span>
+      <button
+        type="button"
+        id="next-page-btn"
+        class="px-3 py-1 bg-white border border-neutral-300 rounded-xs font-semibold hover:border-soy-red hover:text-soy-red disabled:opacity-40 cursor-pointer"
+      >
+        Página siguiente →
+      </button>
+    </div>
+  </div>
+</div>
+
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+  is:inline
+></script>
+<script define:vars={{ revistasPorPlaza }} is:inline>
+  (() => {
+    if (typeof pdfjsLib !== "undefined" && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const titulosMap = {
+      laguna: "Revista Soy Laguna",
+      durango: "Revista Soy Durango",
+    };
+
+    let currentEdicion = "laguna";
+    let currentYearFilter = "todos";
+
+    const grid = document.getElementById("grid-portadas");
+    const titleElem = document.querySelector("[data-kiosco-title]");
+    const plazaBtns = Array.from(document.querySelectorAll("[data-plaza-btn]"));
+    const yearBtns = Array.from(document.querySelectorAll("[data-year-btn]"));
+
+    const modal = document.getElementById("revista-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDownload = document.getElementById("modal-download");
+    const bookSpread = document.getElementById("book-spread");
+    const leftCanvas = document.getElementById("modal-pdf-left");
+    const rightCanvas = document.getElementById("modal-pdf-right");
+    const spineEl = document.getElementById("book-spine");
+    const pageIndicator = document.getElementById("page-indicator");
+    const prevBtn = document.getElementById("prev-page-btn");
+    const nextBtn = document.getElementById("next-page-btn");
+    const fallbackBox = document.getElementById("modal-fallback");
+    const fallbackImg = document.getElementById("modal-fallback-img");
+    const fallbackTitle = document.getElementById("modal-fallback-title");
+
+    let pdfDoc = null;
+    let currentPageNum = 1;
+    let isRendering = false;
+    let pendingPageNum = null;
+
+    const isDesktopSpread = () => window.innerWidth >= 768;
+
+    const renderSingleCanvas = async (
+      pageNum,
+      targetCanvas,
+      isSingleCover = false,
+    ) => {
+      if (!pdfDoc || !targetCanvas) return;
+      const page = await pdfDoc.getPage(pageNum);
+      const scale = isDesktopSpread() ? 1.1 : 1.15;
+      const viewport = page.getViewport({ scale });
+      const ctx = targetCanvas.getContext("2d");
+      targetCanvas.height = viewport.height;
+      targetCanvas.width = viewport.width;
+
+      if (isSingleCover || !isDesktopSpread()) {
+        targetCanvas.style.maxWidth = "92%";
+        targetCanvas.style.maxHeight = "74vh";
+      } else {
+        targetCanvas.style.maxWidth = "48%";
+        targetCanvas.style.maxHeight = "74vh";
+      }
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    };
+
+    const renderSpread = async (num) => {
+      if (!pdfDoc || !leftCanvas || !rightCanvas || !spineEl) return;
+      isRendering = true;
+
+      try {
+        bookSpread?.classList.remove("hidden");
+        fallbackBox?.classList.add("hidden");
+
+        if (num <= 1 || !isDesktopSpread()) {
+          currentPageNum = Math.max(1, Math.min(num, pdfDoc.numPages));
+          await renderSingleCanvas(
+            currentPageNum,
+            leftCanvas,
+            currentPageNum === 1,
+          );
+          rightCanvas.classList.add("hidden");
+          spineEl.classList.add("hidden");
+
+          if (pageIndicator) {
+            pageIndicator.textContent = `Página ${currentPageNum} de ${pdfDoc.numPages}`;
+          }
+          if (prevBtn) prevBtn.disabled = currentPageNum <= 1;
+          if (nextBtn) nextBtn.disabled = currentPageNum >= pdfDoc.numPages;
+        } else {
+          let evenPage = num % 2 === 0 ? num : num - 1;
+          if (evenPage < 2) evenPage = 2;
+          if (evenPage > pdfDoc.numPages) evenPage = pdfDoc.numPages;
+          currentPageNum = evenPage;
+
+          await renderSingleCanvas(evenPage, leftCanvas, false);
+
+          const hasRight = evenPage + 1 <= pdfDoc.numPages;
+          if (hasRight) {
+            rightCanvas.classList.remove("hidden");
+            spineEl.classList.remove("hidden");
+            await renderSingleCanvas(evenPage + 1, rightCanvas, false);
+            if (pageIndicator) {
+              pageIndicator.textContent = `${evenPage} - ${evenPage + 1} / ${pdfDoc.numPages}`;
+            }
+          } else {
+            rightCanvas.classList.add("hidden");
+            spineEl.classList.add("hidden");
+            if (pageIndicator) {
+              pageIndicator.textContent = `${evenPage} / ${pdfDoc.numPages}`;
+            }
+          }
+
+          if (prevBtn) prevBtn.disabled = evenPage <= 1;
+          if (nextBtn) {
+            nextBtn.disabled =
+              (hasRight ? evenPage + 1 : evenPage) >= pdfDoc.numPages;
+          }
+        }
+      } catch {
+        // Ignora error de renderizado individual
+      } finally {
+        isRendering = false;
+        if (pendingPageNum !== null) {
+          const next = pendingPageNum;
+          pendingPageNum = null;
+          renderSpread(next);
+        }
+      }
+    };
+
+    const queueSpread = (num) => {
+      if (isRendering) {
+        pendingPageNum = num;
+      } else {
+        renderSpread(num);
+      }
+    };
+
+    prevBtn?.addEventListener("click", () => {
+      if (!pdfDoc) return;
+      if (!isDesktopSpread()) {
+        if (currentPageNum > 1) queueSpread(currentPageNum - 1);
+        return;
+      }
+      if (currentPageNum <= 2) {
+        queueSpread(1);
+      } else {
+        queueSpread(currentPageNum - 2);
+      }
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      if (!pdfDoc) return;
+      if (!isDesktopSpread()) {
+        if (currentPageNum < pdfDoc.numPages) queueSpread(currentPageNum + 1);
+        return;
+      }
+      if (currentPageNum === 1) {
+        queueSpread(2);
+      } else if (currentPageNum + 2 <= pdfDoc.numPages) {
+        queueSpread(currentPageNum + 2);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (pdfDoc && modal && modal.style.display !== "none") {
+        queueSpread(currentPageNum);
+      }
+    });
+
+    const showFallback = (title, cover) => {
+      bookSpread?.classList.add("hidden");
+      fallbackBox?.classList.remove("hidden");
+      if (fallbackTitle) fallbackTitle.textContent = title;
+      if (fallbackImg && cover) {
+        fallbackImg.setAttribute("src", cover);
+        fallbackImg.setAttribute("alt", title);
+      }
+      if (pageIndicator) pageIndicator.textContent = "Vista previa";
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+    };
+
+    const openRevistaModal = async (title, pdfPath, cover = "") => {
+      const rutaAbsolutaPdf = pdfPath.startsWith("/") ? pdfPath : "/" + pdfPath;
+      if (modalTitle) modalTitle.textContent = title;
+      if (modalDownload) {
+        modalDownload.href = rutaAbsolutaPdf;
+        modalDownload.download = `${title.replace(/\s+/g, "_")}.pdf`;
+      }
+
+      if (modal) {
+        modal.style.display = "flex";
+      }
+      document.body.style.overflow = "hidden";
+
+      pdfDoc = null;
+      currentPageNum = 1;
+
+      if (typeof pdfjsLib === "undefined") {
+        showFallback(title, cover);
+        return;
+      }
+
+      try {
+        const doc = await pdfjsLib.getDocument(rutaAbsolutaPdf).promise;
+        pdfDoc = doc;
+        renderSpread(1);
+      } catch {
+        showFallback(title, cover);
+      }
+    };
+
+    const closeRevistaModal = () => {
+      if (modal) {
+        modal.style.display = "none";
+      }
+      document.body.style.overflow = "auto";
+      if (pdfDoc) {
+        pdfDoc.destroy();
+        pdfDoc = null;
+      }
+    };
+
+    document
+      .getElementById("modal-close")
+      ?.addEventListener("click", closeRevistaModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeRevistaModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeRevistaModal();
+    });
+
+    const updateTabStyles = () => {
+      if (titleElem) {
+        titleElem.textContent =
+          titulosMap[currentEdicion] || "Revista Digital SOY";
+      }
+      plazaBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-plaza-btn") === currentEdicion;
+        btn.className = active
+          ? "px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition bg-soy-red text-white border border-soy-red cursor-pointer"
+          : "px-5 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition border border-neutral-200 bg-white text-neutral-700 hover:text-soy-red hover:border-soy-red cursor-pointer";
+      });
+      yearBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-year-btn") === currentYearFilter;
+        btn.className = active
+          ? "text-sm uppercase tracking-wider font-extrabold text-soy-red border-b-2 border-soy-red pb-1 transition cursor-pointer"
+          : "text-sm uppercase tracking-wider font-bold text-neutral-400 hover:text-neutral-900 transition cursor-pointer";
+      });
+    };
+
+    const renderPortadas = () => {
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const lista = revistasPorPlaza[currentEdicion] || [];
+      const filtrada =
+        currentYearFilter === "todos"
+          ? lista
+          : lista.filter((r) => r.year === currentYearFilter);
+
+      if (filtrada.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-neutral-500 text-sm">No hay ediciones registradas para este filtro.</div>`;
+        return;
+      }
+
+      filtrada.forEach((rev) => {
+        const card = document.createElement("article");
+        card.className =
+          "group cursor-pointer rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 bg-neutral-900 relative aspect-[3/4] border border-neutral-200";
+        card.addEventListener("click", () =>
+          openRevistaModal(rev.title, rev.pdf, rev.cover),
+        );
+
+        const coverHtml =
+          rev.cover && rev.cover.trim() !== ""
+            ? `<img src="${rev.cover}" alt="${rev.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90 group-hover:opacity-100">`
+            : `<span class="text-xs text-neutral-400 px-3 text-center">${rev.title}</span>`;
+
+        card.innerHTML = `
+          <div class="w-full h-full bg-neutral-800 flex items-center justify-center">
+            ${coverHtml}
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent p-4 flex flex-col justify-end pointer-events-none">
+            <span class="text-soy-red font-extrabold text-[10px] tracking-wider uppercase mb-0.5">${rev.year}</span>
+            <h3 class="text-white font-bold text-sm md:text-base leading-snug group-hover:text-soy-red transition line-clamp-2">${rev.title}</h3>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    };
+
+    plazaBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentEdicion = btn.getAttribute("data-plaza-btn") || "laguna";
+        updateTabStyles();
+        renderPortadas();
+      });
+    });
+
+    yearBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentYearFilter = btn.getAttribute("data-year-btn") || "todos";
+        updateTabStyles();
+        renderPortadas();
+      });
+    });
+
+    updateTabStyles();
+    renderPortadas();
+  })();
+</script>

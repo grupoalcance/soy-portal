@@ -1,0 +1,241 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import AdBannerSlider from "../components/editorial/AdBannerSlider.astro";
+import Footer from "../components/layout/Footer.astro";
+import type { ArticleItem } from "../data/articles";
+import { getAllArticles } from "../lib/wordpress";
+
+let articles: ArticleItem[] = [];
+try {
+  articles = await getAllArticles();
+} catch (error) {
+  console.warn("Error al cargar notas para búsqueda desde WordPress:", error);
+}
+---
+
+<MainLayout
+  title="Buscar | SOY"
+  description="Busca entrevistas, noticias, sociales, gastronomía y estilo de vida en SOY."
+>
+  <Header />
+  <AdBannerSlider />
+
+  <main class="max-w-7xl mx-auto px-4 py-10 space-y-8" data-search-page>
+    <!-- Encabezado y buscador principal -->
+    <div class="border-b-2 border-black pb-6 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 class="text-3xl md:text-4xl font-bold text-neutral-900">
+          Buscar en SOY
+        </h1>
+        <p
+          data-results-count
+          class="text-xs font-bold uppercase tracking-wider text-neutral-500"
+        >
+          Mostrando {articles.length} {articles.length === 1 ? "nota" : "notas"}
+        </p>
+      </div>
+
+      <form
+        data-page-search-form
+        action="/buscar"
+        method="GET"
+        class="max-w-2xl"
+      >
+        <div class="flex items-center gap-2">
+          <input
+            type="search"
+            name="q"
+            data-page-search-input
+            placeholder="Escribe una palabra clave, ciudad o tema (ej. La Laguna, Durango, Entrevistas)..."
+            class="w-full px-4 py-2.5 text-sm bg-white text-neutral-900 border border-neutral-300 focus:outline-none focus:border-soy-red"
+          />
+          <button
+            type="submit"
+            class="bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-5 py-3 transition-colors cursor-pointer shrink-0"
+          >
+            Buscar
+          </button>
+        </div>
+      </form>
+
+      <!-- Sugerencias rápidas -->
+      <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-500 pt-1">
+        <span class="font-semibold text-neutral-700">Sugerencias:</span>
+        {[
+          "La Laguna",
+          "Durango",
+          "Sociales",
+          "Entrevistas",
+          "Gastronomía",
+          "Lifestyle",
+        ].map((term) => (
+          <button
+            type="button"
+            data-quick-term={term}
+            class="px-3 py-1 rounded-full bg-soy-paper hover:bg-soy-red hover:text-white text-neutral-700 font-medium transition-colors cursor-pointer"
+          >
+            {term}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Resultados -->
+    <section
+      data-results-grid
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      {articles.map((item) => {
+        const searchableText = [
+          item.title,
+          item.excerpt,
+          ...item.body,
+          item.category,
+          item.city || "",
+          item.author,
+          ...item.tags,
+          ...(item.articleTags || []),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return (
+          <article
+            data-result-card
+            data-search-text={searchableText}
+            class="group flex flex-col border border-neutral-200 bg-white overflow-hidden"
+          >
+            <a
+              href={`/nota/${item.slug}`}
+              class="block overflow-hidden bg-neutral-100 aspect-[16/10]"
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </a>
+
+            <div class="p-4 flex flex-col justify-between flex-grow space-y-3">
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-1">
+                  {item.tags.map((tag) => (
+                    <span class="bg-black text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h2 class="text-lg font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                  <a href={`/nota/${item.slug}`}>{item.title}</a>
+                </h2>
+                <p class="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
+                  {item.excerpt}
+                </p>
+              </div>
+
+              <p class="text-[11px] text-neutral-500 pt-2 border-t border-neutral-100">
+                <strong class="text-neutral-800">{item.author}</strong> •{" "}
+                {item.date}
+              </p>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <!-- Estado vacío -->
+    <div
+      data-no-results
+      class="hidden text-center py-14 border border-neutral-200 bg-soy-paper space-y-2"
+    >
+      <p class="text-lg font-bold text-neutral-900">
+        No encontramos notas con ese término
+      </p>
+      <p class="text-xs sm:text-sm text-neutral-600">
+        Intenta con otra palabra clave o haz clic en alguna de las sugerencias
+        de arriba.
+      </p>
+    </div>
+  </main>
+
+  <Footer />
+</MainLayout>
+
+<script is:inline>
+  (() => {
+    const page = document.querySelector("[data-search-page]");
+    if (!page) return;
+
+    const input = page.querySelector("[data-page-search-input]");
+    const form = page.querySelector("[data-page-search-form]");
+    const cards = Array.from(page.querySelectorAll("[data-result-card]"));
+    const countEl = page.querySelector("[data-results-count]");
+    const emptyEl = page.querySelector("[data-no-results]");
+    const quickBtns = Array.from(page.querySelectorAll("[data-quick-term]"));
+
+    const normalize = (str) =>
+      str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+
+    const applyFilter = (rawQuery) => {
+      const q = normalize(rawQuery || "");
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const hay = normalize(card.getAttribute("data-search-text") || "");
+        const match = !q || hay.includes(q);
+        card.classList.toggle("hidden", !match);
+        if (match) visible++;
+      });
+
+      emptyEl?.classList.toggle("hidden", visible > 0);
+
+      if (countEl) {
+        if (q) {
+          countEl.textContent = `${visible} ${visible === 1 ? "resultado" : "resultados"} para "${rawQuery.trim()}"`;
+        } else {
+          countEl.textContent = `Mostrando ${visible} ${visible === 1 ? "nota" : "notas"}`;
+        }
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get("q") || "";
+    if (input && initialQ) {
+      input.value = initialQ;
+    }
+    applyFilter(initialQ);
+
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input?.value || "";
+      const url = new URL(window.location.href);
+      if (val.trim()) {
+        url.searchParams.set("q", val.trim());
+      } else {
+        url.searchParams.delete("q");
+      }
+      window.history.replaceState({}, "", url.toString());
+      applyFilter(val);
+    });
+
+    input?.addEventListener("input", () => {
+      applyFilter(input.value);
+    });
+
+    quickBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const term = btn.getAttribute("data-quick-term") || "";
+        if (input) input.value = term;
+        const url = new URL(window.location.href);
+        url.searchParams.set("q", term);
+        window.history.replaceState({}, "", url.toString());
+        applyFilter(term);
+      });
+    });
+  })();
+</script>

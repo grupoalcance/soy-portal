@@ -1,0 +1,351 @@
+---
+import { Search, ChevronDown, CloudSun } from "lucide-astro";
+
+const plazas = [
+  {
+    nombre: "La Laguna",
+    slug: "la-laguna",
+    subsecciones: [
+      "Entrevistas",
+      "Noticias",
+      "Sociales",
+      "Portadas",
+      "Branded Content",
+    ],
+  },
+  {
+    nombre: "Durango",
+    slug: "durango",
+    subsecciones: [
+      "Entrevistas",
+      "Noticias",
+      "Sociales",
+      "Portadas",
+      "Branded Content",
+    ],
+  },
+];
+
+const seccionesPrincipales = [
+  { label: "Nacional", href: "/nacional" },
+  { label: "Entrevistas", href: "/entrevistas" },
+  { label: "Sociales", href: "/sociales" },
+  { label: "Gastronomía", href: "/gastronomia" },
+  { label: "Lifestyle", href: "/lifestyle" },
+  { label: "Branded Content", href: "/branded-content" },
+  { label: "Videos", href: "/videos" },
+];
+
+const mercadosBase = [
+  { simbolo: "IPC BMV", valor: "51,840", cambio: "+0.42%", sube: true },
+  { simbolo: "S&P 500", valor: "6,045", cambio: "+0.28%", sube: true },
+  { simbolo: "NASDAQ", valor: "19,710", cambio: "-0.15%", sube: false },
+  { simbolo: "USD/MXN", valor: "$20.18", cambio: "-0.12%", sube: false },
+];
+
+const fechaHoy = new Intl.DateTimeFormat("es-MX", {
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+}).format(new Date());
+---
+
+<header class="w-full bg-white text-soy-black font-sans" data-site-header>
+  <!-- 1. Franja negra superior: Fecha + Clima + Bolsa + Redes Sociales -->
+  <div class="bg-black text-white text-xs">
+    <div class="max-w-7xl mx-auto px-4 min-h-9 py-1.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <time class="text-neutral-200 font-medium">{fechaHoy}</time>
+
+        <span class="text-neutral-600 hidden sm:inline">|</span>
+
+        <!-- Clima dinámico por ubicación -->
+        <div
+          data-weather-widget
+          class="inline-flex items-center gap-1.5 text-neutral-200"
+          title="Clima según tu ubicación"
+        >
+          <CloudSun class="w-3.5 h-3.5 text-soy-red shrink-0" />
+          <span data-weather-city class="font-semibold text-white">
+            La Laguna
+          </span>
+          <span data-weather-temp class="text-neutral-300">
+            --°C
+          </span>
+        </div>
+      </div>
+
+      <!-- Bolsa de valores -->
+      <div
+        class="hidden lg:flex items-center gap-4 text-[11px] tracking-tight"
+        aria-label="Indicadores de bolsa"
+      >
+        {mercadosBase.map((m) => (
+          <div class="inline-flex items-center gap-1.5">
+            <span class="text-neutral-400 font-semibold">{m.simbolo}</span>
+            <span class="font-bold text-white">{m.valor}</span>
+            <span class={m.sube ? "text-emerald-400" : "text-soy-red"}>
+              {m.cambio}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-3.5" aria-label="Redes sociales">
+        <!-- Facebook -->
+        <a
+          href="#facebook"
+          aria-label="Facebook"
+          class="hover:text-soy-red transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+          </svg>
+        </a>
+        <!-- X -->
+        <a
+          href="#x"
+          aria-label="X"
+          class="hover:text-soy-red transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <!-- YouTube -->
+        <a
+          href="#youtube"
+          aria-label="YouTube"
+          class="hover:text-soy-red transition-colors"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg>
+        </a>
+        <!-- Instagram -->
+        <a
+          href="#instagram"
+          aria-label="Instagram"
+          class="hover:text-soy-red transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+          </svg>
+        </a>
+        <!-- TikTok -->
+        <a
+          href="#tiktok"
+          aria-label="TikTok"
+          class="hover:text-soy-red transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Fila Principal: Logo SOY + Ciudades desplegables + Revista Digital + Lupa -->
+  <div class="max-w-7xl mx-auto px-4 pt-5 pb-4">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <!-- Logo SOY -->
+      <a href="/" class="flex items-center shrink-0">
+        <img
+          src="/brand/logo-soy.png"
+          alt="SOY"
+          class="h-11 md:h-13 w-auto object-contain"
+        />
+      </a>
+
+      <!-- Ciudades con submenú desplegable -->
+      <nav
+        aria-label="Ediciones por ciudad"
+        class="flex flex-wrap items-center gap-7 md:gap-9"
+      >
+        {plazas.map((plaza) => (
+          <div class="relative group" data-city-dropdown>
+            <button
+              type="button"
+              data-city-trigger
+              aria-expanded="false"
+              class="flex items-center gap-1.5 font-sans text-sm md:text-[15px] font-semibold tracking-wide text-neutral-900 hover:text-soy-red transition-colors py-1 cursor-pointer"
+            >
+              <span>{plaza.nombre}</span>
+              <ChevronDown class="w-4 h-4 text-neutral-700 group-hover:text-soy-red group-hover:rotate-180 transition-all duration-200" />
+            </button>
+
+            <!-- Dropdown -->
+            <div
+              data-city-menu
+              class="hidden group-hover:block absolute left-0 top-full pt-1 z-50 min-w-44"
+            >
+              <div class="bg-white border border-neutral-200 shadow-lg py-2 rounded-xs">
+                {plaza.subsecciones.map((sub) => (
+                  <a
+                    href={`/${plaza.slug}/${sub.toLowerCase().replace(/\s+/g, "-")}`}
+                    class="block px-4 py-2 font-sans text-sm font-medium text-neutral-800 hover:bg-soy-paper hover:text-soy-red transition-colors"
+                  >
+                    {sub}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <!-- Acciones derechas: REVISTA DIGITAL + Lupa -->
+      <div class="flex items-center gap-3.5 shrink-0">
+        <a
+          href="/edicion-impresa"
+          class="bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-5 py-3 transition-colors"
+        >
+          Revista Digital
+        </a>
+
+        <button
+          type="button"
+          data-search-toggle
+          aria-label="Buscar en SOY"
+          class="p-2 text-neutral-900 hover:text-soy-red transition-colors cursor-pointer"
+        >
+          <Search class="w-5 h-5 stroke-[2.2]" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de búsqueda desplegable -->
+    <form
+      data-search-bar
+      action="/buscar"
+      method="GET"
+      class="hidden mt-4 pt-3 border-t border-neutral-100"
+    >
+      <div class="flex items-center gap-2 max-w-2xl mx-auto">
+        <input
+          type="search"
+          name="q"
+          placeholder="Buscar entrevistas, sociales, gastronomía o ciudades..."
+          class="w-full px-3.5 py-2 text-sm bg-white text-neutral-900 border border-neutral-300 focus:outline-none focus:border-soy-red"
+        />
+        <button
+          type="submit"
+          class="bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 cursor-pointer"
+        >
+          Buscar
+        </button>
+      </div>
+    </form>
+
+    <!-- Línea divisoria negra sólida -->
+    <div class="h-[2px] w-full bg-black mt-4"></div>
+
+    <!-- 3. Menú horizontal separado por barras verticales -->
+    <nav aria-label="Secciones principales" class="py-3 overflow-x-auto">
+      <ul class="flex items-center flex-wrap gap-y-2 text-xs md:text-[13px] font-medium text-neutral-900">
+        {seccionesPrincipales.map((item, index) => (
+          <li class="flex items-center">
+            <a
+              href={item.href}
+              class={`hover:text-soy-red transition-colors whitespace-nowrap ${
+                index === 0 ? "font-bold text-black" : ""
+              }`}
+            >
+              {item.label}
+            </a>
+            {index < seccionesPrincipales.length - 1 && (
+              <span class="mx-3.5 text-neutral-300 select-none">|</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script is:inline>
+  (() => {
+    // 1. Dropdowns de ciudades
+    document.querySelectorAll("[data-city-dropdown]").forEach((dropdown) => {
+      const trigger = dropdown.querySelector("[data-city-trigger]");
+      const menu = dropdown.querySelector("[data-city-menu]");
+      trigger?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = menu?.classList.contains("hidden");
+        document
+          .querySelectorAll("[data-city-menu]")
+          .forEach((m) => m.classList.add("hidden"));
+        if (isHidden && menu) {
+          menu.classList.remove("hidden");
+        }
+      });
+    });
+
+    document.addEventListener("click", () => {
+      document
+        .querySelectorAll("[data-city-menu]")
+        .forEach((m) => m.classList.add("hidden"));
+    });
+
+    // 2. Buscador desplegable
+    const searchBtn = document.querySelector("[data-search-toggle]");
+    const searchBar = document.querySelector("[data-search-bar]");
+    searchBtn?.addEventListener("click", () => {
+      searchBar?.classList.toggle("hidden");
+      searchBar?.querySelector("input")?.focus();
+    });
+
+    // 3. Clima según ubicación
+    const cityEl = document.querySelector("[data-weather-city]");
+    const tempEl = document.querySelector("[data-weather-temp]");
+
+    const loadWeather = async (lat, lon, labelName) => {
+      try {
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const temp = Math.round(data?.current?.temperature_2m);
+        if (typeof temp === "number" && !Number.isNaN(temp)) {
+          if (cityEl && labelName) cityEl.textContent = labelName;
+          if (tempEl) tempEl.textContent = `${temp}°C`;
+        }
+      } catch {
+        // Conserva el valor de respaldo si falla la red
+      }
+    };
+
+    loadWeather(25.5428, -103.4068, "La Laguna");
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let resolvedCity = "Tu ubicación";
+          try {
+            const geoRes = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10`,
+            );
+            if (geoRes.ok) {
+              const geoData = await geoRes.json();
+              resolvedCity =
+                geoData?.address?.city ||
+                geoData?.address?.town ||
+                geoData?.address?.municipality ||
+                "Tu ubicación";
+            }
+          } catch {
+            // Ignora fallo de geocodificación inversa
+          }
+          loadWeather(latitude, longitude, resolvedCity);
+        },
+        () => {
+          // Permiso denegado: permanece en La Laguna
+        },
+        { timeout: 5000 },
+      );
+    }
+  })();
+</script>

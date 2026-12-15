@@ -1,16 +1,836 @@
 ---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/layout/Header.astro";
+import AdBannerSlider from "../components/editorial/AdBannerSlider.astro";
+import Footer from "../components/layout/Footer.astro";
+import type { ArticleItem } from "../data/articles";
+import { getAllArticles } from "../lib/wordpress";
+
+let articles: ArticleItem[] = [];
+try {
+  articles = await getAllArticles();
+} catch (error) {
+  console.warn("Error al cargar notas desde WordPress:", error);
+}
+
+const toCard = (item: ArticleItem) => ({
+  tags:
+    item.tags.length > 0
+      ? item.tags.slice(0, 3)
+      : [item.category.toUpperCase()],
+  title: item.title,
+  excerpt: item.excerpt,
+  author: item.author,
+  date: item.date,
+  image: item.image,
+  href: `/nota/${item.slug}`,
+});
+
+const pickWithFallback = (
+  filtered: ArticleItem[],
+  source: ArticleItem[],
+  count: number,
+  excludeSlugs: Set<string> = new Set(),
+): ArticleItem[] => {
+  const result: ArticleItem[] = [];
+  for (const item of filtered) {
+    if (
+      !excludeSlugs.has(item.slug) &&
+      !result.some((r) => r.slug === item.slug)
+    ) {
+      result.push(item);
+      if (result.length === count) return result;
+    }
+  }
+  for (const item of source) {
+    if (
+      !excludeSlugs.has(item.slug) &&
+      !result.some((r) => r.slug === item.slug)
+    ) {
+      result.push(item);
+      if (result.length === count) return result;
+    }
+  }
+  for (const item of source) {
+    if (!result.some((r) => r.slug === item.slug)) {
+      result.push(item);
+      if (result.length === count) return result;
+    }
+  }
+  return result.slice(0, count);
+};
+
+const fallbackArticle: ArticleItem = {
+  slug: "sin-notas",
+  title: "Aún no hay notas publicadas en WordPress",
+  excerpt:
+    "Publica tu primera entrada desde el panel de WordPress para verla aquí.",
+  category: "General",
+  categorySlug: "general",
+  tags: ["SOY"],
+  author: "SOY",
+  date: "",
+  readTime: "1 Min Lectura",
+  image:
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80",
+  body: [],
+};
+
+const primary = articles[0] ?? fallbackArticle;
+
+const leadStory = {
+  ...toCard(primary),
+  href: `/nota/${primary.slug}`,
+};
+
+const topGridItems = pickWithFallback(articles.slice(1), articles, 6);
+const topGrid = topGridItems.map(toCard);
+
+const ultimasNoticiasItems = pickWithFallback(articles, articles, 5);
+const ultimasNoticias = ultimasNoticiasItems.map((item) => ({
+  title: item.title,
+  author: item.author,
+  date: item.date,
+  image: item.image,
+  href: `/nota/${item.slug}`,
+}));
+
+const entrevistasFiltered = articles.filter(
+  (a) =>
+    a.categorySlug.includes("entrevista") ||
+    a.tags.some((t) => t.includes("ENTREVISTA")),
+);
+const entrevistasDark = pickWithFallback(entrevistasFiltered, articles, 8).map(
+  toCard,
+);
+
+const socialesFiltered = articles.filter(
+  (a) =>
+    a.categorySlug.includes("social") ||
+    a.tags.some((t) => t.includes("SOCIAL")),
+);
+const socialesPool = pickWithFallback(socialesFiltered, articles, 9);
+const socialesFirst = socialesPool[0] ?? primary;
+const socialesLead = {
+  tags:
+    socialesFirst.tags.length > 0
+      ? socialesFirst.tags.slice(0, 3)
+      : ["SOCIALES"],
+  title: socialesFirst.title,
+  subtitle: socialesFirst.category.toUpperCase(),
+  author: socialesFirst.author,
+  date: socialesFirst.date,
+  image: socialesFirst.image,
+  href: `/nota/${socialesFirst.slug}`,
+};
+const socialesGrid = pickWithFallback(socialesPool.slice(1), articles, 8).map(
+  toCard,
+);
+
+const noticiasFiltered = articles.filter(
+  (a) =>
+    a.categorySlug.includes("noticia") ||
+    a.categorySlug.includes("nacional") ||
+    a.tags.some((t) => t.includes("NOTICIA") || t.includes("NACIONAL")),
+);
+const noticiasPool = pickWithFallback(noticiasFiltered, articles, 5);
+const noticiasFirst = noticiasPool[0] ?? primary;
+const noticiasLead = {
+  title: noticiasFirst.title,
+  excerpt: noticiasFirst.excerpt,
+  author: noticiasFirst.author,
+  date: noticiasFirst.date,
+  image: noticiasFirst.image,
+  href: `/nota/${noticiasFirst.slug}`,
+};
+const noticiasRow = pickWithFallback(noticiasPool.slice(1), articles, 4).map(
+  (item) => ({
+    title: item.title,
+    author: item.author,
+    date: item.date,
+    image: item.image,
+    href: `/nota/${item.slug}`,
+  }),
+);
+
+const videosPlaylist = [
+  {
+    title: "CENA TOP OF THE TOP - GUADALAJARA",
+    subtitle: "SOY",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    title: "Desarrollo de parque industrial y conectividad regional",
+    subtitle: "SOY",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    title: "Parques tecnológicos: infraestructura y prestigio empresarial",
+    subtitle: "SOY",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80",
+  },
+  {
+    title: "Innovación legal y transformación corporativa en México",
+    subtitle: "SOY",
+    youtubeId: "dQw4w9WgXcQ",
+    image:
+      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80",
+  },
+];
+
+const revistaPortadas = [
+  {
+    badge: "BEHIND THE BRICKS",
+    caption: "ARQUITECTURA & NEGOCIOS",
+    image:
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    badge: "CON ALAS DE EVOLUCIÓN",
+    caption: "LIDERAZGO & CRECIMIENTO",
+    image:
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    badge: "EDICIÓN ESPECIAL",
+    caption: "VISIÓN EMPRESARIAL",
+    image:
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    badge: "TAILOR MADE, WELL MADE",
+    caption: "ESTILO & EXCELENCIA",
+    image:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<MainLayout>
+  <Header />
+  <AdBannerSlider />
+
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-12">
+    <!-- 1. PORTADA DESTACADA + 6 NOTAS (3x2) -->
+    <section class="space-y-8">
+      <article class="grid grid-cols-1 lg:grid-cols-12 border border-neutral-200 bg-white group">
+        <div class="lg:col-span-5 p-6 md:p-8 flex flex-col justify-center items-center text-center">
+          <div class="flex flex-wrap justify-center gap-1.5 mb-4">
+            {leadStory.tags.map((tag) => (
+              <span class="bg-black text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+            <a href={leadStory.href}>{leadStory.title}</a>
+          </h1>
+          <p class="text-xs md:text-sm italic text-neutral-600 mt-3 max-w-md leading-relaxed">
+            {leadStory.excerpt}
+          </p>
+          <p class="text-[11px] text-neutral-500 mt-5 self-start">
+            <strong class="text-neutral-800">{leadStory.author}</strong> •{" "}
+            {leadStory.date}
+          </p>
+        </div>
+
+        <a
+          href={leadStory.href}
+          class="lg:col-span-7 overflow-hidden bg-neutral-100 min-h-64 md:min-h-80 block"
+        >
+          <img
+            src={leadStory.image}
+            alt={leadStory.title}
+            class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+          />
+        </a>
+      </article>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+        {topGrid.map((item) => (
+          <article class="group flex flex-col text-center">
+            <a
+              href={item.href}
+              class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500"
+              />
+            </a>
+            <div class="flex justify-center gap-1.5 mb-2">
+              {item.tags.map((tag) => (
+                <span class="bg-black text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <h2 class="text-lg md:text-xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors px-2">
+              <a href={item.href}>{item.title}</a>
+            </h2>
+            <p class="text-[11px] text-neutral-500 mt-2">
+              {item.date} •{" "}
+              <strong class="text-neutral-700">{item.author}</strong>
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 2. CARRUSEL ROTATIVO DE ÚLTIMAS NOTICIAS -->
+    <section id="ultimas-noticias" class="space-y-6 pt-2">
+      <div class="flex items-center gap-2 border-b border-neutral-200 pb-2">
+        <span class="inline-flex items-center justify-center w-5 h-5 bg-soy-red text-white text-xs font-bold rounded-xs">
+          ›
+        </span>
+        <h2 class="text-sm font-sans font-extrabold uppercase tracking-wider text-neutral-900">
+          Últimas Noticias
+        </h2>
+      </div>
+
+      <div data-latest-carousel>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {ultimasNoticias.map((noticia, idx) => (
+            <article
+              data-latest-card
+              class={`flex items-start gap-3.5 group ${idx >= 4 ? "hidden" : ""}`}
+            >
+              <a
+                href={noticia.href}
+                class="w-24 h-20 shrink-0 overflow-hidden bg-neutral-100 block"
+              >
+                <img
+                  src={noticia.image}
+                  alt={noticia.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+              <div class="min-w-0">
+                <h3 class="text-sm font-sans font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors line-clamp-3">
+                  <a href={noticia.href}>{noticia.title}</a>
+                </h3>
+                <p class="text-[11px] text-neutral-500 mt-1.5 truncate">
+                  <strong class="text-neutral-700">{noticia.author}</strong> •{" "}
+                  {noticia.date}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5 mt-7">
+          <button
+            type="button"
+            data-latest-prev
+            aria-label="Anterior"
+            class="w-6 h-6 rounded-full border border-neutral-400 flex items-center justify-center text-xs hover:border-soy-red hover:text-soy-red transition-colors cursor-pointer"
+          >
+            ←
+          </button>
+          <div class="flex items-center gap-1.5">
+            {ultimasNoticias.map((_, idx) => (
+              <button
+                type="button"
+                data-latest-dot={idx}
+                aria-label={`Noticia ${idx + 1}`}
+                class={`w-2 h-2 rounded-full transition-colors cursor-pointer ${
+                  idx === 0
+                    ? "bg-soy-red"
+                    : "bg-neutral-300 hover:bg-neutral-500"
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            data-latest-next
+            aria-label="Siguiente"
+            class="w-6 h-6 rounded-full border border-neutral-400 flex items-center justify-center text-xs hover:border-soy-red hover:text-soy-red transition-colors cursor-pointer"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. ENTREVISTAS SOBRE FONDO NEGRO -->
+  <section id="entrevistas" class="bg-black text-white py-14 my-4">
+    <div class="max-w-7xl mx-auto px-4 space-y-8">
+      <div class="text-center border-y border-soy-red/60 py-2.5">
+        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-white">
+          Entrevistas
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+        {entrevistasDark.map((ent) => (
+          <article class="group flex flex-col">
+            <div class="relative overflow-hidden bg-neutral-900 aspect-[16/10] mb-3">
+              <a href={ent.href} class="block w-full h-full">
+                <img
+                  src={ent.image}
+                  alt={ent.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </a>
+              <div class="absolute bottom-2 left-2 flex gap-1">
+                {ent.tags.map((tag) => (
+                  <span class="bg-soy-red text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <h3 class="text-lg font-bold leading-snug text-white group-hover:text-soy-red transition-colors">
+              <a href={ent.href}>{ent.title}</a>
+            </h3>
+            <p class="text-[11px] text-neutral-400 mt-1.5">
+              {ent.author} • {ent.date}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-14">
+    <!-- 4. CINTA MEDIA KIT / SOY ROOM + SOCIALES -->
+    <section id="sociales" class="space-y-6">
+      <div class="max-w-4xl mx-auto bg-black text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-soy-red">
+        <div class="flex items-center gap-3">
+          <span class="font-bold tracking-tight text-lg md:text-xl">
+            MEDIA KIT <span class="text-soy-red">2026</span>
+          </span>
+          <span class="text-neutral-600">|</span>
+          <span class="text-xs uppercase tracking-widest text-neutral-300">
+            SOY Editorial
+          </span>
+        </div>
+        <div class="text-center">
+          <p class="font-bold tracking-widest text-sm md:text-base">
+            SOY <span class="text-soy-red">ROOM</span>
+          </p>
+          <p class="text-[10px] uppercase tracking-widest text-neutral-400">
+            Edición Especial
+          </p>
+        </div>
+        <a
+          href="/videos"
+          class="bg-gradient-to-r from-soy-red to-soy-dark text-white text-xs font-bold px-4 py-1.5 rounded-xs hover:opacity-90 transition-opacity"
+        >
+          Videos & Podcast
+        </a>
+      </div>
+
+      <div class="border-b-2 border-black">
+        <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+          Sociales
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-white group">
+          <a
+            href={socialesLead.href}
+            class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
+          >
+            <img
+              src={socialesLead.image}
+              alt={socialesLead.title}
+              class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+            />
+          </a>
+          <div class="md:col-span-6 p-6 flex flex-col justify-between text-center">
+            <div>
+              <div class="flex flex-wrap justify-center gap-1 mb-4">
+                {socialesLead.tags.map((tag) => (
+                  <span class="bg-neutral-900 text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <h3 class="text-xl md:text-2xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={socialesLead.href}>{socialesLead.title}</a>
+              </h3>
+              <p class="text-[11px] uppercase tracking-wider text-neutral-500 mt-3">
+                {socialesLead.subtitle}
+              </p>
+            </div>
+            <p class="text-[11px] text-neutral-500 mt-5 text-left">
+              <strong class="text-neutral-800">{socialesLead.author}</strong> •{" "}
+              {socialesLead.date}
+            </p>
+          </div>
+        </article>
+
+        <aside class="lg:col-span-3 space-y-3">
+          <div class="bg-black text-white p-4 text-center border-b-4 border-soy-red">
+            <p class="text-xs font-extrabold uppercase tracking-wider">
+              MEDIA KIT <span class="text-soy-red">2026</span>
+            </p>
+            <p class="text-[11px] text-neutral-300 mt-1">
+              Conecta con nuestra comunidad
+            </p>
+            <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1">
+              Redes Sociales
+            </span>
+          </div>
+          <a
+            href="#suscripcion"
+            class="block bg-gradient-to-r from-soy-black to-soy-red text-white p-4 text-center hover:opacity-95 transition-opacity"
+          >
+            <p class="text-[10px] uppercase tracking-widest text-neutral-200">
+              Suscríbete a
+            </p>
+            <p class="text-xl font-extrabold tracking-wide mt-0.5">SOY</p>
+            <p class="text-[10px] text-white/90 mt-1">
+              Recibe lo más destacado
+            </p>
+          </a>
+        </aside>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+        {socialesGrid.map((item) => (
+          <article class="group flex flex-col">
+            <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
+              <a href={item.href} class="block w-full h-full">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </a>
+              <div class="absolute bottom-0 left-0 right-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/75 to-transparent">
+                {item.tags.map((tag, idx) => (
+                  <span
+                    class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
+                      idx === item.tags.length - 1
+                        ? "bg-soy-red"
+                        : "bg-black/85"
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+              <a href={item.href}>{item.title}</a>
+            </h3>
+            <p class="text-[11px] text-neutral-500 mt-1.5">
+              <strong class="text-neutral-700">{item.author}</strong> •{" "}
+              {item.date}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 5. NOTICIAS -->
+    <section id="noticias" class="space-y-6">
+      <div class="border-b-2 border-black">
+        <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+          Noticias
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-neutral-50/50 group">
+          <a
+            href={noticiasLead.href}
+            class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
+          >
+            <img
+              src={noticiasLead.image}
+              alt={noticiasLead.title}
+              class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+            />
+          </a>
+          <div class="md:col-span-6 p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-2xl md:text-3xl font-bold leading-tight text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={noticiasLead.href}>{noticiasLead.title}</a>
+              </h3>
+              <p class="text-xs md:text-sm text-neutral-600 mt-3 leading-relaxed">
+                {noticiasLead.excerpt}
+              </p>
+            </div>
+            <p class="text-[11px] text-neutral-500 mt-6">
+              <strong class="text-neutral-800">{noticiasLead.author}</strong> •{" "}
+              {noticiasLead.date}
+            </p>
+          </div>
+        </article>
+
+        <aside class="lg:col-span-3">
+          <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
+            <p class="text-xs font-bold uppercase tracking-widest text-soy-red">
+              Edición Especial
+            </p>
+            <p class="text-lg font-bold mt-1">MEDIA KIT 2026</p>
+            <div class="grid grid-cols-2 gap-1.5 my-3">
+              {revistaPortadas.slice(0, 2).map((port) => (
+                <img
+                  src={port.image}
+                  alt={port.badge}
+                  class="w-full h-16 object-cover border border-neutral-700"
+                />
+              ))}
+            </div>
+            <a
+              href="/edicion-impresa"
+              class="inline-block w-full bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase py-2 transition-colors"
+            >
+              Revista
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+        {noticiasRow.map((nota) => (
+          <article class="group">
+            <a
+              href={nota.href}
+              class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+            >
+              <img
+                src={nota.image}
+                alt={nota.title}
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </a>
+            <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+              <a href={nota.href}>{nota.title}</a>
+            </h3>
+            <p class="text-[11px] text-neutral-500 mt-1.5">
+              <strong class="text-neutral-700">{nota.author}</strong> •{" "}
+              {nota.date}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 6. VIDEOS + FRANJA REVISTA DIGITAL -->
+    <section id="videos" class="space-y-12" data-home-videos>
+      <div class="space-y-6">
+        <div class="border-b-2 border-black flex items-center justify-between">
+          <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+            Videos
+          </span>
+          <a
+            href="/videos"
+            class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+          >
+            Ver todos los videos ›
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 bg-neutral-950 text-white border border-neutral-800">
+          <div
+            data-home-stage
+            class="lg:col-span-8 relative min-h-72 md:min-h-96 bg-black flex items-center justify-center overflow-hidden group"
+          >
+            <img
+              data-home-poster
+              src={videosPlaylist[0].image}
+              alt={videosPlaylist[0].title}
+              class="w-full h-full object-cover opacity-75 group-hover:scale-103 transition-transform duration-500"
+            />
+            <div
+              data-home-overlay
+              class="absolute inset-0 flex items-center justify-center"
+            >
+              <div class="absolute top-3 left-3 flex items-center gap-2 bg-black/70 px-3 py-1.5 rounded-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-soy-red"></span>
+                <span data-home-title class="text-xs font-bold tracking-wide">
+                  {videosPlaylist[0].title}
+                </span>
+              </div>
+              <button
+                type="button"
+                data-home-play
+                aria-label="Reproducir video"
+                class="w-16 h-12 bg-soy-red hover:bg-soy-dark text-white rounded-lg flex items-center justify-center shadow-lg transition-transform group-hover:scale-105 cursor-pointer"
+              >
+                <span class="text-xl ml-0.5">▶</span>
+              </button>
+            </div>
+            <div
+              data-home-iframe
+              class="hidden absolute inset-0 bg-black"
+            ></div>
+          </div>
+
+          <div class="lg:col-span-4 bg-neutral-900 p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-neutral-800 text-xs">
+              <span class="text-neutral-300 font-semibold">
+                Lista de Videos
+              </span>
+              <span class="text-soy-red font-bold">SOY TV</span>
+            </div>
+            <div class="space-y-2">
+              {videosPlaylist.map((vid, idx) => (
+                <div
+                  data-home-video-item
+                  data-title={vid.title}
+                  data-image={vid.image}
+                  data-youtube={vid.youtubeId}
+                  class={`flex items-center gap-3 p-2 rounded-xs cursor-pointer transition-colors ${
+                    idx === 0 ? "bg-neutral-800" : "hover:bg-neutral-800/60"
+                  }`}
+                >
+                  <img
+                    src={vid.image}
+                    alt={vid.title}
+                    class="w-16 h-11 object-cover shrink-0 rounded-xs"
+                  />
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-white line-clamp-2 leading-tight">
+                      {vid.title}
+                    </p>
+                    <p class="text-[10px] text-neutral-400 mt-0.5">
+                      {vid.subtitle}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</MainLayout>
+
+<script is:inline>
+  (() => {
+    // Carrusel rotativo de Últimas Noticias
+    const carousel = document.querySelector("[data-latest-carousel]");
+    if (carousel) {
+      const cards = Array.from(carousel.querySelectorAll("[data-latest-card]"));
+      const dots = Array.from(carousel.querySelectorAll("[data-latest-dot]"));
+      const total = cards.length;
+      if (total > 1) {
+        const visibleCount = Math.min(4, total);
+        const intervalMs = 5000;
+        let startIndex = 0;
+
+        const render = () => {
+          cards.forEach((card, i) => {
+            const offset = (i - startIndex + total) % total;
+            card.classList.toggle("hidden", offset >= visibleCount);
+          });
+          dots.forEach((dot, i) => {
+            const active = i === startIndex;
+            dot.classList.toggle("bg-soy-red", active);
+            dot.classList.toggle("bg-neutral-300", !active);
+          });
+        };
+
+        let autoTimer = setInterval(() => {
+          startIndex = (startIndex + 1) % total;
+          render();
+        }, intervalMs);
+
+        const restartAuto = () => {
+          clearInterval(autoTimer);
+          autoTimer = setInterval(() => {
+            startIndex = (startIndex + 1) % total;
+            render();
+          }, intervalMs);
+        };
+
+        carousel
+          .querySelector("[data-latest-prev]")
+          ?.addEventListener("click", () => {
+            startIndex = (startIndex - 1 + total) % total;
+            render();
+            restartAuto();
+          });
+
+        carousel
+          .querySelector("[data-latest-next]")
+          ?.addEventListener("click", () => {
+            startIndex = (startIndex + 1) % total;
+            render();
+            restartAuto();
+          });
+
+        dots.forEach((dot) => {
+          dot.addEventListener("click", () => {
+            startIndex = Number(dot.getAttribute("data-latest-dot")) || 0;
+            render();
+            restartAuto();
+          });
+        });
+
+        carousel.addEventListener("mouseenter", () => clearInterval(autoTimer));
+        carousel.addEventListener("mouseleave", restartAuto);
+      }
+    }
+
+    // Reproductor de lista en sección Videos de la portada
+    const videosBox = document.querySelector("[data-home-videos]");
+    if (videosBox) {
+      const items = Array.from(
+        videosBox.querySelectorAll("[data-home-video-item]"),
+      );
+      const poster = videosBox.querySelector("[data-home-poster]");
+      const titleEl = videosBox.querySelector("[data-home-title]");
+      const overlay = videosBox.querySelector("[data-home-overlay]");
+      const iframeWrap = videosBox.querySelector("[data-home-iframe]");
+      const playBtn = videosBox.querySelector("[data-home-play]");
+
+      let active = items[0]
+        ? {
+            title: items[0].getAttribute("data-title") || "",
+            image: items[0].getAttribute("data-image") || "",
+            youtube: items[0].getAttribute("data-youtube") || "",
+          }
+        : null;
+
+      const playVideo = (vid) => {
+        if (!vid?.youtube || !iframeWrap || !overlay) return;
+        iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${vid.youtube}?autoplay=1" title="${vid.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        iframeWrap.classList.remove("hidden");
+        overlay.classList.add("hidden");
+      };
+
+      items.forEach((item, idx) => {
+        item.addEventListener("click", () => {
+          active = {
+            title: item.getAttribute("data-title") || "",
+            image: item.getAttribute("data-image") || "",
+            youtube: item.getAttribute("data-youtube") || "",
+          };
+          if (poster && active.image) poster.setAttribute("src", active.image);
+          if (titleEl) titleEl.textContent = active.title;
+          items.forEach((el, i) => {
+            el.classList.toggle("bg-neutral-800", i === idx);
+            el.classList.toggle("hover:bg-neutral-800/60", i !== idx);
+          });
+          if (iframeWrap && overlay) {
+            iframeWrap.innerHTML = "";
+            iframeWrap.classList.add("hidden");
+            overlay.classList.remove("hidden");
+          }
+        });
+      });
+
+      playBtn?.addEventListener("click", () => playVideo(active));
+    }
+  })();
+</script>
