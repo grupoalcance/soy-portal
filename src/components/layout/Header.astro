@@ -13,13 +13,33 @@ const subseccionesPlaza = [
 
 const plazas = [
   {
-    nombre: "La Laguna",
-    slug: "la-laguna",
+    nombre: "Torreón",
+    slug: "torreon",
     subsecciones: subseccionesPlaza,
   },
   {
     nombre: "Durango",
     slug: "durango",
+    subsecciones: subseccionesPlaza,
+  },
+  {
+    nombre: "Chihuahua",
+    slug: "chihuahua",
+    subsecciones: subseccionesPlaza,
+  },
+  {
+    nombre: "Monterrey",
+    slug: "monterrey",
+    subsecciones: subseccionesPlaza,
+  },
+  {
+    nombre: "Mazatlán",
+    slug: "mazatlan",
+    subsecciones: subseccionesPlaza,
+  },
+  {
+    nombre: "Saltillo",
+    slug: "saltillo",
     subsecciones: subseccionesPlaza,
   },
 ];
@@ -66,7 +86,7 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
         >
           <CloudSun class="w-3.5 h-3.5 text-soy-red shrink-0" />
           <span data-weather-city class="font-semibold text-white">
-            La Laguna
+            Torreón
           </span>
           <span data-weather-temp class="text-neutral-300">
             --°C
@@ -147,20 +167,20 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
 
   <!-- 2. Fila Principal: Logo SOY + Ciudades desplegables + Revista Digital + Lupa -->
   <div class="max-w-7xl mx-auto px-4 pt-5 pb-4">
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Logo SOY -->
       <a href="/" class="flex items-center shrink-0">
         <img
           src="/brand/logo-soy.png"
           alt="SOY"
-          class="h-11 md:h-13 w-auto object-contain"
+          class="h-11 md:h-12 w-auto object-contain"
         />
       </a>
 
       <!-- Ciudades con submenú desplegable -->
       <nav
         aria-label="Ediciones por ciudad"
-        class="flex flex-wrap items-center gap-7 md:gap-9"
+        class="flex flex-wrap items-center gap-4 md:gap-5 xl:gap-6"
       >
         {plazas.map((plaza) => (
           <div class="relative group" data-city-dropdown>
@@ -168,10 +188,10 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
               type="button"
               data-city-trigger
               aria-expanded="false"
-              class="flex items-center gap-1.5 font-sans text-sm md:text-[15px] font-semibold tracking-wide text-neutral-900 hover:text-soy-red transition-colors py-1 cursor-pointer"
+              class="flex items-center gap-1 font-sans text-xs md:text-sm font-semibold tracking-wide text-neutral-900 hover:text-soy-red transition-colors py-1 cursor-pointer whitespace-nowrap"
             >
               <span>{plaza.nombre}</span>
-              <ChevronDown class="w-4 h-4 text-neutral-700 group-hover:text-soy-red group-hover:rotate-180 transition-all duration-200" />
+              <ChevronDown class="w-3.5 h-3.5 text-neutral-700 group-hover:text-soy-red group-hover:rotate-180 transition-all duration-200" />
             </button>
 
             <!-- Dropdown -->
@@ -195,10 +215,10 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
       </nav>
 
       <!-- Acciones derechas: REVISTA DIGITAL + Lupa -->
-      <div class="flex items-center gap-3.5 shrink-0">
+      <div class="flex items-center gap-2.5 shrink-0">
         <a
           href="/edicion-impresa"
-          class="bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-5 py-3 transition-colors"
+          class="bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 transition-colors whitespace-nowrap"
         >
           Revista Digital
         </a>
@@ -315,7 +335,7 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
       }
     };
 
-    loadWeather(25.5428, -103.4068, "La Laguna");
+    loadWeather(25.5428, -103.4068, "Torreón");
 
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -340,7 +360,7 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
           loadWeather(latitude, longitude, resolvedCity);
         },
         () => {
-          // Permiso denegado: permanece en La Laguna
+          // Permiso denegado: permanece en Torreón
         },
         { timeout: 5000 },
       );

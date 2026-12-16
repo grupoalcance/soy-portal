@@ -9,11 +9,14 @@ interface WpTerm {
 
 const CITY_MAP: Record<string, string> = {
   "la-laguna": "La Laguna",
-  durango: "Durango",
-  nacional: "Nacional",
   torreon: "Torreón",
-  guadalajara: "Guadalajara",
+  durango: "Durango",
+  chihuahua: "Chihuahua",
   monterrey: "Monterrey",
+  mazatlan: "Mazatlán",
+  saltillo: "Saltillo",
+  nacional: "Nacional",
+  guadalajara: "Guadalajara",
 };
 
 const WP_BASE_URL = (
