@@ -26,9 +26,8 @@ const toCard = (item: ArticleItem) => ({
   href: `/nota/${item.slug}`,
 });
 
-const pickWithFallback = (
+const pickExact = (
   filtered: ArticleItem[],
-  source: ArticleItem[],
   count: number,
   excludeSlugs: Set<string> = new Set(),
 ): ArticleItem[] => {
@@ -42,22 +41,7 @@ const pickWithFallback = (
       if (result.length === count) return result;
     }
   }
-  for (const item of source) {
-    if (
-      !excludeSlugs.has(item.slug) &&
-      !result.some((r) => r.slug === item.slug)
-    ) {
-      result.push(item);
-      if (result.length === count) return result;
-    }
-  }
-  for (const item of source) {
-    if (!result.some((r) => r.slug === item.slug)) {
-      result.push(item);
-      if (result.length === count) return result;
-    }
-  }
-  return result.slice(0, count);
+  return result;
 };
 
 const fallbackArticle: ArticleItem = {
@@ -83,10 +67,10 @@ const leadStory = {
   href: `/nota/${primary.slug}`,
 };
 
-const topGridItems = pickWithFallback(articles.slice(1), articles, 6);
+const topGridItems = pickExact(articles.slice(1), 6);
 const topGrid = topGridItems.map(toCard);
 
-const ultimasNoticiasItems = pickWithFallback(articles, articles, 5);
+const ultimasNoticiasItems = pickExact(articles, 5);
 const ultimasNoticias = ultimasNoticiasItems.map((item) => ({
   title: item.title,
   author: item.author,
@@ -97,61 +81,71 @@ const ultimasNoticias = ultimasNoticiasItems.map((item) => ({
 
 const entrevistasFiltered = articles.filter(
   (a) =>
-    a.categorySlug.includes("entrevista") ||
+    a.categorySlug === "entrevistas" ||
     a.tags.some((t) => t.includes("ENTREVISTA")),
 );
-const entrevistasDark = pickWithFallback(entrevistasFiltered, articles, 8).map(
-  toCard,
-);
+const entrevistasDark = pickExact(entrevistasFiltered, 8).map(toCard);
 
 const socialesFiltered = articles.filter(
   (a) =>
-    a.categorySlug.includes("social") ||
+    a.categorySlug === "sociales" ||
     a.tags.some((t) => t.includes("SOCIAL")),
 );
-const socialesPool = pickWithFallback(socialesFiltered, articles, 9);
-const socialesFirst = socialesPool[0] ?? primary;
-const socialesLead = {
-  tags:
-    socialesFirst.tags.length > 0
-      ? socialesFirst.tags.slice(0, 3)
-      : ["SOCIALES"],
-  title: socialesFirst.title,
-  subtitle: socialesFirst.category.toUpperCase(),
-  author: socialesFirst.author,
-  date: socialesFirst.date,
-  image: socialesFirst.image,
-  href: `/nota/${socialesFirst.slug}`,
-};
-const socialesGrid = pickWithFallback(socialesPool.slice(1), articles, 8).map(
-  toCard,
-);
+const socialesPool = pickExact(socialesFiltered, 9);
+const socialesFirst = socialesPool[0] ?? null;
+const socialesLead = socialesFirst
+  ? {
+      tags:
+        socialesFirst.tags.length > 0
+          ? socialesFirst.tags.slice(0, 3)
+          : ["SOCIALES"],
+      title: socialesFirst.title,
+      subtitle: socialesFirst.category.toUpperCase(),
+      author: socialesFirst.author,
+      date: socialesFirst.date,
+      image: socialesFirst.image,
+      href: `/nota/${socialesFirst.slug}`,
+    }
+  : null;
+const socialesGrid = socialesFirst
+  ? pickExact(
+      socialesPool.slice(1),
+      8,
+      new Set([socialesFirst.slug]),
+    ).map(toCard)
+  : [];
 
 const noticiasFiltered = articles.filter(
   (a) =>
-    a.categorySlug.includes("noticia") ||
-    a.categorySlug.includes("nacional") ||
+    a.categorySlug === "nacional" ||
+    a.categorySlug === "noticias" ||
     a.tags.some((t) => t.includes("NOTICIA") || t.includes("NACIONAL")),
 );
-const noticiasPool = pickWithFallback(noticiasFiltered, articles, 5);
-const noticiasFirst = noticiasPool[0] ?? primary;
-const noticiasLead = {
-  title: noticiasFirst.title,
-  excerpt: noticiasFirst.excerpt,
-  author: noticiasFirst.author,
-  date: noticiasFirst.date,
-  image: noticiasFirst.image,
-  href: `/nota/${noticiasFirst.slug}`,
-};
-const noticiasRow = pickWithFallback(noticiasPool.slice(1), articles, 4).map(
-  (item) => ({
-    title: item.title,
-    author: item.author,
-    date: item.date,
-    image: item.image,
-    href: `/nota/${item.slug}`,
-  }),
-);
+const noticiasPool = pickExact(noticiasFiltered, 5);
+const noticiasFirst = noticiasPool[0] ?? null;
+const noticiasLead = noticiasFirst
+  ? {
+      title: noticiasFirst.title,
+      excerpt: noticiasFirst.excerpt,
+      author: noticiasFirst.author,
+      date: noticiasFirst.date,
+      image: noticiasFirst.image,
+      href: `/nota/${noticiasFirst.slug}`,
+    }
+  : null;
+const noticiasRow = noticiasFirst
+  ? pickExact(
+      noticiasPool.slice(1),
+      4,
+      new Set([noticiasFirst.slug]),
+    ).map((item) => ({
+      title: item.title,
+      author: item.author,
+      date: item.date,
+      image: item.image,
+      href: `/nota/${item.slug}`,
+    }))
+  : [];
 
 const videosPlaylist = [
   {
@@ -370,34 +364,40 @@ const revistaPortadas = [
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
-        {entrevistasDark.map((ent) => (
-          <article class="group flex flex-col">
-            <div class="relative overflow-hidden bg-neutral-900 aspect-[16/10] mb-3">
-              <a href={ent.href} class="block w-full h-full">
-                <img
-                  src={ent.image}
-                  alt={ent.title}
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </a>
-              <div class="absolute bottom-2 left-2 flex gap-1">
-                {ent.tags.map((tag) => (
-                  <span class="bg-soy-red text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
-                    {tag}
-                  </span>
-                ))}
+      {entrevistasDark.length === 0 ? (
+        <p class="text-center text-sm text-neutral-400 py-6">
+          Aún no hay notas en Entrevistas.
+        </p>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+          {entrevistasDark.map((ent) => (
+            <article class="group flex flex-col">
+              <div class="relative overflow-hidden bg-neutral-900 aspect-[16/10] mb-3">
+                <a href={ent.href} class="block w-full h-full">
+                  <img
+                    src={ent.image}
+                    alt={ent.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </a>
+                <div class="absolute bottom-2 left-2 flex gap-1">
+                  {ent.tags.map((tag) => (
+                    <span class="bg-soy-red text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-            <h3 class="text-lg font-bold leading-snug text-white group-hover:text-soy-red transition-colors">
-              <a href={ent.href}>{ent.title}</a>
-            </h3>
-            <p class="text-[11px] text-neutral-400 mt-1.5">
-              {ent.author} • {ent.date}
-            </p>
-          </article>
-        ))}
-      </div>
+              <h3 class="text-lg font-bold leading-snug text-white group-hover:text-soy-red transition-colors">
+                <a href={ent.href}>{ent.title}</a>
+              </h3>
+              <p class="text-[11px] text-neutral-400 mt-1.5">
+                {ent.author} • {ent.date}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
@@ -436,103 +436,113 @@ const revistaPortadas = [
         </span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-white group">
-          <a
-            href={socialesLead.href}
-            class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
-          >
-            <img
-              src={socialesLead.image}
-              alt={socialesLead.title}
-              class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-            />
-          </a>
-          <div class="md:col-span-6 p-6 flex flex-col justify-between text-center">
-            <div>
-              <div class="flex flex-wrap justify-center gap-1 mb-4">
-                {socialesLead.tags.map((tag) => (
-                  <span class="bg-neutral-900 text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <h3 class="text-xl md:text-2xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-                <a href={socialesLead.href}>{socialesLead.title}</a>
-              </h3>
-              <p class="text-[11px] uppercase tracking-wider text-neutral-500 mt-3">
-                {socialesLead.subtitle}
-              </p>
-            </div>
-            <p class="text-[11px] text-neutral-500 mt-5 text-left">
-              <strong class="text-neutral-800">{socialesLead.author}</strong> •{" "}
-              {socialesLead.date}
-            </p>
-          </div>
-        </article>
-
-        <aside class="lg:col-span-3 space-y-3">
-          <div class="bg-black text-white p-4 text-center border-b-4 border-soy-red">
-            <p class="text-xs font-extrabold uppercase tracking-wider">
-              MEDIA KIT <span class="text-soy-red">2026</span>
-            </p>
-            <p class="text-[11px] text-neutral-300 mt-1">
-              Conecta con nuestra comunidad
-            </p>
-            <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1">
-              Redes Sociales
-            </span>
-          </div>
-          <a
-            href="#suscripcion"
-            class="block bg-gradient-to-r from-soy-black to-soy-red text-white p-4 text-center hover:opacity-95 transition-opacity"
-          >
-            <p class="text-[10px] uppercase tracking-widest text-neutral-200">
-              Suscríbete a
-            </p>
-            <p class="text-xl font-extrabold tracking-wide mt-0.5">SOY</p>
-            <p class="text-[10px] text-white/90 mt-1">
-              Recibe lo más destacado
-            </p>
-          </a>
-        </aside>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-        {socialesGrid.map((item) => (
-          <article class="group flex flex-col">
-            <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
-              <a href={item.href} class="block w-full h-full">
+      {!socialesLead ? (
+        <p class="text-sm text-neutral-500 py-4">
+          Aún no hay notas en Sociales.
+        </p>
+      ) : (
+        <>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-white group">
+              <a
+                href={socialesLead.href}
+                class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
+              >
                 <img
-                  src={item.image}
-                  alt={item.title}
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  src={socialesLead.image}
+                  alt={socialesLead.title}
+                  class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
                 />
               </a>
-              <div class="absolute bottom-0 left-0 right-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/75 to-transparent">
-                {item.tags.map((tag, idx) => (
-                  <span
-                    class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
-                      idx === item.tags.length - 1
-                        ? "bg-soy-red"
-                        : "bg-black/85"
-                    }`}
-                  >
-                    {tag}
-                  </span>
-                ))}
+              <div class="md:col-span-6 p-6 flex flex-col justify-between text-center">
+                <div>
+                  <div class="flex flex-wrap justify-center gap-1 mb-4">
+                    {socialesLead.tags.map((tag) => (
+                      <span class="bg-neutral-900 text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 class="text-xl md:text-2xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                    <a href={socialesLead.href}>{socialesLead.title}</a>
+                  </h3>
+                  <p class="text-[11px] uppercase tracking-wider text-neutral-500 mt-3">
+                    {socialesLead.subtitle}
+                  </p>
+                </div>
+                <p class="text-[11px] text-neutral-500 mt-5 text-left">
+                  <strong class="text-neutral-800">{socialesLead.author}</strong> •{" "}
+                  {socialesLead.date}
+                </p>
               </div>
+            </article>
+
+            <aside class="lg:col-span-3 space-y-3">
+              <div class="bg-black text-white p-4 text-center border-b-4 border-soy-red">
+                <p class="text-xs font-extrabold uppercase tracking-wider">
+                  MEDIA KIT <span class="text-soy-red">2026</span>
+                </p>
+                <p class="text-[11px] text-neutral-300 mt-1">
+                  Conecta con nuestra comunidad
+                </p>
+                <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1">
+                  Redes Sociales
+                </span>
+              </div>
+              <a
+                href="#suscripcion"
+                class="block bg-gradient-to-r from-soy-black to-soy-red text-white p-4 text-center hover:opacity-95 transition-opacity"
+              >
+                <p class="text-[10px] uppercase tracking-widest text-neutral-200">
+                  Suscríbete a
+                </p>
+                <p class="text-xl font-extrabold tracking-wide mt-0.5">SOY</p>
+                <p class="text-[10px] text-white/90 mt-1">
+                  Recibe lo más destacado
+                </p>
+              </a>
+            </aside>
+          </div>
+
+          {socialesGrid.length > 0 && (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+              {socialesGrid.map((item) => (
+                <article class="group flex flex-col">
+                  <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
+                    <a href={item.href} class="block w-full h-full">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </a>
+                    <div class="absolute bottom-0 left-0 right-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/75 to-transparent">
+                      {item.tags.map((tag, idx) => (
+                        <span
+                          class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
+                            idx === item.tags.length - 1
+                              ? "bg-soy-red"
+                              : "bg-black/85"
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                    <a href={item.href}>{item.title}</a>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500 mt-1.5">
+                    <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                    {item.date}
+                  </p>
+                </article>
+              ))}
             </div>
-            <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-              <a href={item.href}>{item.title}</a>
-            </h3>
-            <p class="text-[11px] text-neutral-500 mt-1.5">
-              <strong class="text-neutral-700">{item.author}</strong> •{" "}
-              {item.date}
-            </p>
-          </article>
-        ))}
-      </div>
+          )}
+        </>
+      )}
     </section>
 
     <!-- 5. NOTICIAS -->
@@ -543,82 +553,92 @@ const revistaPortadas = [
         </span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-neutral-50/50 group">
-          <a
-            href={noticiasLead.href}
-            class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
-          >
-            <img
-              src={noticiasLead.image}
-              alt={noticiasLead.title}
-              class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-            />
-          </a>
-          <div class="md:col-span-6 p-6 flex flex-col justify-between">
-            <div>
-              <h3 class="text-2xl md:text-3xl font-bold leading-tight text-neutral-900 group-hover:text-soy-red transition-colors">
-                <a href={noticiasLead.href}>{noticiasLead.title}</a>
-              </h3>
-              <p class="text-xs md:text-sm text-neutral-600 mt-3 leading-relaxed">
-                {noticiasLead.excerpt}
-              </p>
-            </div>
-            <p class="text-[11px] text-neutral-500 mt-6">
-              <strong class="text-neutral-800">{noticiasLead.author}</strong> •{" "}
-              {noticiasLead.date}
-            </p>
-          </div>
-        </article>
-
-        <aside class="lg:col-span-3">
-          <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
-            <p class="text-xs font-bold uppercase tracking-widest text-soy-red">
-              Edición Especial
-            </p>
-            <p class="text-lg font-bold mt-1">MEDIA KIT 2026</p>
-            <div class="grid grid-cols-2 gap-1.5 my-3">
-              {revistaPortadas.slice(0, 2).map((port) => (
+      {!noticiasLead ? (
+        <p class="text-sm text-neutral-500 py-4">
+          Aún no hay notas en Noticias.
+        </p>
+      ) : (
+        <>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-neutral-50/50 group">
+              <a
+                href={noticiasLead.href}
+                class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
+              >
                 <img
-                  src={port.image}
-                  alt={port.badge}
-                  class="w-full h-16 object-cover border border-neutral-700"
+                  src={noticiasLead.image}
+                  alt={noticiasLead.title}
+                  class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
                 />
+              </a>
+              <div class="md:col-span-6 p-6 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-2xl md:text-3xl font-bold leading-tight text-neutral-900 group-hover:text-soy-red transition-colors">
+                    <a href={noticiasLead.href}>{noticiasLead.title}</a>
+                  </h3>
+                  <p class="text-xs md:text-sm text-neutral-600 mt-3 leading-relaxed">
+                    {noticiasLead.excerpt}
+                  </p>
+                </div>
+                <p class="text-[11px] text-neutral-500 mt-6">
+                  <strong class="text-neutral-800">{noticiasLead.author}</strong> •{" "}
+                  {noticiasLead.date}
+                </p>
+              </div>
+            </article>
+
+            <aside class="lg:col-span-3">
+              <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
+                <p class="text-xs font-bold uppercase tracking-widest text-soy-red">
+                  Edición Especial
+                </p>
+                <p class="text-lg font-bold mt-1">MEDIA KIT 2026</p>
+                <div class="grid grid-cols-2 gap-1.5 my-3">
+                  {revistaPortadas.slice(0, 2).map((port) => (
+                    <img
+                      src={port.image}
+                      alt={port.badge}
+                      class="w-full h-16 object-cover border border-neutral-700"
+                    />
+                  ))}
+                </div>
+                <a
+                  href="/edicion-impresa"
+                  class="inline-block w-full bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase py-2 transition-colors"
+                >
+                  Revista
+                </a>
+              </div>
+            </aside>
+          </div>
+
+          {noticiasRow.length > 0 && (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+              {noticiasRow.map((nota) => (
+                <article class="group">
+                  <a
+                    href={nota.href}
+                    class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+                  >
+                    <img
+                      src={nota.image}
+                      alt={nota.title}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </a>
+                  <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                    <a href={nota.href}>{nota.title}</a>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500 mt-1.5">
+                    <strong class="text-neutral-700">{nota.author}</strong> •{" "}
+                    {nota.date}
+                  </p>
+                </article>
               ))}
             </div>
-            <a
-              href="/edicion-impresa"
-              class="inline-block w-full bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase py-2 transition-colors"
-            >
-              Revista
-            </a>
-          </div>
-        </aside>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-        {noticiasRow.map((nota) => (
-          <article class="group">
-            <a
-              href={nota.href}
-              class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
-            >
-              <img
-                src={nota.image}
-                alt={nota.title}
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-            </a>
-            <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-              <a href={nota.href}>{nota.title}</a>
-            </h3>
-            <p class="text-[11px] text-neutral-500 mt-1.5">
-              <strong class="text-neutral-700">{nota.author}</strong> •{" "}
-              {nota.date}
-            </p>
-          </article>
-        ))}
-      </div>
+          )}
+        </>
+      )}
     </section>
 
     <!-- 6. VIDEOS + FRANJA REVISTA DIGITAL -->
