@@ -79,6 +79,13 @@ const ultimasNoticias = ultimasNoticiasItems.map((item) => ({
   href: `/nota/${item.slug}`,
 }));
 
+const nacionalFiltered = articles.filter(
+  (a) =>
+    a.categorySlug === "nacional" ||
+    a.tags.some((t) => t.includes("NACIONAL")),
+);
+const nacionalCards = pickExact(nacionalFiltered, 4).map(toCard);
+
 const entrevistasFiltered = articles.filter(
   (a) =>
     a.categorySlug === "entrevistas" ||
@@ -115,37 +122,26 @@ const socialesGrid = socialesFirst
     ).map(toCard)
   : [];
 
-const noticiasFiltered = articles.filter(
+const gastronomiaFiltered = articles.filter(
   (a) =>
-    a.categorySlug === "nacional" ||
-    a.categorySlug === "noticias" ||
-    a.tags.some((t) => t.includes("NOTICIA") || t.includes("NACIONAL")),
+    a.categorySlug === "gastronomia" ||
+    a.tags.some((t) => t.includes("GASTRONOMIA") || t.includes("GASTRONOMÍA")),
 );
-const noticiasPool = pickExact(noticiasFiltered, 5);
-const noticiasFirst = noticiasPool[0] ?? null;
-const noticiasLead = noticiasFirst
-  ? {
-      title: noticiasFirst.title,
-      excerpt: noticiasFirst.excerpt,
-      author: noticiasFirst.author,
-      date: noticiasFirst.date,
-      image: noticiasFirst.image,
-      href: `/nota/${noticiasFirst.slug}`,
-    }
-  : null;
-const noticiasRow = noticiasFirst
-  ? pickExact(
-      noticiasPool.slice(1),
-      4,
-      new Set([noticiasFirst.slug]),
-    ).map((item) => ({
-      title: item.title,
-      author: item.author,
-      date: item.date,
-      image: item.image,
-      href: `/nota/${item.slug}`,
-    }))
-  : [];
+const gastronomiaCards = pickExact(gastronomiaFiltered, 4).map(toCard);
+
+const lifestyleFiltered = articles.filter(
+  (a) =>
+    a.categorySlug === "lifestyle" ||
+    a.tags.some((t) => t.includes("LIFESTYLE")),
+);
+const lifestyleCards = pickExact(lifestyleFiltered, 4).map(toCard);
+
+const brandedFiltered = articles.filter(
+  (a) =>
+    a.categorySlug === "branded-content" ||
+    a.tags.some((t) => t.includes("BRANDED CONTENT")),
+);
+const brandedCards = pickExact(brandedFiltered, 4).map(toCard);
 
 const videosPlaylist = [
   {
@@ -175,33 +171,6 @@ const videosPlaylist = [
     youtubeId: "dQw4w9WgXcQ",
     image:
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80",
-  },
-];
-
-const revistaPortadas = [
-  {
-    badge: "BEHIND THE BRICKS",
-    caption: "ARQUITECTURA & NEGOCIOS",
-    image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    badge: "CON ALAS DE EVOLUCIÓN",
-    caption: "LIDERAZGO & CRECIMIENTO",
-    image:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    badge: "EDICIÓN ESPECIAL",
-    caption: "VISIÓN EMPRESARIAL",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    badge: "TAILOR MADE, WELL MADE",
-    caption: "ESTILO & EXCELENCIA",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
   },
 ];
 ---
@@ -353,15 +322,64 @@ const revistaPortadas = [
         </div>
       </div>
     </section>
+
+    <!-- NACIONAL -->
+    <section id="nacional" class="space-y-6">
+      <div class="border-b-2 border-black flex items-center justify-between">
+        <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+          Nacional
+        </span>
+        <a
+          href="/nacional"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
+      </div>
+      {nacionalCards.length === 0 ? (
+        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Nacional.</p>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {nacionalCards.map((item) => (
+            <article class="group flex flex-col">
+              <a
+                href={item.href}
+                class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </a>
+              <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p class="text-[11px] text-neutral-500 mt-1.5">
+                <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                {item.date}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   </main>
 
   <!-- 3. ENTREVISTAS SOBRE FONDO NEGRO -->
   <section id="entrevistas" class="bg-black text-white py-14 my-4">
     <div class="max-w-7xl mx-auto px-4 space-y-8">
-      <div class="text-center border-y border-soy-red/60 py-2.5">
+      <div class="text-center border-y border-soy-red/60 py-2.5 flex items-center justify-between px-2">
+        <span class="w-16 hidden sm:block"></span>
         <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-white">
           Entrevistas
         </h2>
+        <a
+          href="/entrevistas"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
       </div>
 
       {entrevistasDark.length === 0 ? (
@@ -430,10 +448,16 @@ const revistaPortadas = [
         </a>
       </div>
 
-      <div class="border-b-2 border-black">
+      <div class="border-b-2 border-black flex items-center justify-between">
         <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
           Sociales
         </span>
+        <a
+          href="/sociales"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
       </div>
 
       {!socialesLead ? (
@@ -545,99 +569,129 @@ const revistaPortadas = [
       )}
     </section>
 
-    <!-- 5. NOTICIAS -->
-    <section id="noticias" class="space-y-6">
-      <div class="border-b-2 border-black">
+    <!-- GASTRONOMÍA -->
+    <section id="gastronomia" class="space-y-6">
+      <div class="border-b-2 border-black flex items-center justify-between">
         <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
-          Noticias
+          Gastronomía
         </span>
+        <a
+          href="/gastronomia"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
       </div>
-
-      {!noticiasLead ? (
-        <p class="text-sm text-neutral-500 py-4">
-          Aún no hay notas en Noticias.
-        </p>
+      {gastronomiaCards.length === 0 ? (
+        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Gastronomía.</p>
       ) : (
-        <>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <article class="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 border border-neutral-200 bg-neutral-50/50 group">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {gastronomiaCards.map((item) => (
+            <article class="group flex flex-col">
               <a
-                href={noticiasLead.href}
-                class="md:col-span-6 overflow-hidden bg-neutral-100 min-h-60 block"
+                href={item.href}
+                class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
               >
                 <img
-                  src={noticiasLead.image}
-                  alt={noticiasLead.title}
-                  class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                  src={item.image}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </a>
-              <div class="md:col-span-6 p-6 flex flex-col justify-between">
-                <div>
-                  <h3 class="text-2xl md:text-3xl font-bold leading-tight text-neutral-900 group-hover:text-soy-red transition-colors">
-                    <a href={noticiasLead.href}>{noticiasLead.title}</a>
-                  </h3>
-                  <p class="text-xs md:text-sm text-neutral-600 mt-3 leading-relaxed">
-                    {noticiasLead.excerpt}
-                  </p>
-                </div>
-                <p class="text-[11px] text-neutral-500 mt-6">
-                  <strong class="text-neutral-800">{noticiasLead.author}</strong> •{" "}
-                  {noticiasLead.date}
-                </p>
-              </div>
+              <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p class="text-[11px] text-neutral-500 mt-1.5">
+                <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                {item.date}
+              </p>
             </article>
+          ))}
+        </div>
+      )}
+    </section>
 
-            <aside class="lg:col-span-3">
-              <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
-                <p class="text-xs font-bold uppercase tracking-widest text-soy-red">
-                  Edición Especial
-                </p>
-                <p class="text-lg font-bold mt-1">MEDIA KIT 2026</p>
-                <div class="grid grid-cols-2 gap-1.5 my-3">
-                  {revistaPortadas.slice(0, 2).map((port) => (
-                    <img
-                      src={port.image}
-                      alt={port.badge}
-                      class="w-full h-16 object-cover border border-neutral-700"
-                    />
-                  ))}
-                </div>
-                <a
-                  href="/edicion-impresa"
-                  class="inline-block w-full bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase py-2 transition-colors"
-                >
-                  Revista
-                </a>
-              </div>
-            </aside>
-          </div>
+    <!-- LIFESTYLE -->
+    <section id="lifestyle" class="space-y-6">
+      <div class="border-b-2 border-black flex items-center justify-between">
+        <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+          Lifestyle
+        </span>
+        <a
+          href="/lifestyle"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
+      </div>
+      {lifestyleCards.length === 0 ? (
+        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Lifestyle.</p>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {lifestyleCards.map((item) => (
+            <article class="group flex flex-col">
+              <a
+                href={item.href}
+                class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </a>
+              <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p class="text-[11px] text-neutral-500 mt-1.5">
+                <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                {item.date}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
 
-          {noticiasRow.length > 0 && (
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-              {noticiasRow.map((nota) => (
-                <article class="group">
-                  <a
-                    href={nota.href}
-                    class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
-                  >
-                    <img
-                      src={nota.image}
-                      alt={nota.title}
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </a>
-                  <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-                    <a href={nota.href}>{nota.title}</a>
-                  </h3>
-                  <p class="text-[11px] text-neutral-500 mt-1.5">
-                    <strong class="text-neutral-700">{nota.author}</strong> •{" "}
-                    {nota.date}
-                  </p>
-                </article>
-              ))}
-            </div>
-          )}
-        </>
+    <!-- BRANDED CONTENT -->
+    <section id="branded-content" class="space-y-6">
+      <div class="border-b-2 border-black flex items-center justify-between">
+        <span class="inline-block bg-black text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5">
+          Branded Content
+        </span>
+        <a
+          href="/branded-content"
+          class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
+        >
+          Ver más ›
+        </a>
+      </div>
+      {brandedCards.length === 0 ? (
+        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Branded Content.</p>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {brandedCards.map((item) => (
+            <article class="group flex flex-col">
+              <a
+                href={item.href}
+                class="block overflow-hidden bg-neutral-100 aspect-[16/10] mb-3"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </a>
+              <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p class="text-[11px] text-neutral-500 mt-1.5">
+                <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                {item.date}
+              </p>
+            </article>
+          ))}
+        </div>
       )}
     </section>
 

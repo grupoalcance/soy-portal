@@ -33,7 +33,7 @@ export function getStaticPaths() {
   );
 }
 
-const { cityName, citySlug, subLabel, subSlug } = Astro.props;
+const { cityName, subLabel } = Astro.props;
 
 let allArticles: ArticleItem[] = [];
 try {
@@ -77,53 +77,30 @@ const matchesSub = (article: ArticleItem) => {
 };
 
 const exactMatches = allArticles.filter((a) => matchesCity(a) && matchesSub(a));
-const cityMatches = allArticles.filter((a) => matchesCity(a) && !matchesSub(a));
-const subMatches = allArticles.filter((a) => !matchesCity(a) && matchesSub(a));
-const remainingMatches = allArticles.filter(
-  (a) => !matchesCity(a) && !matchesSub(a),
-);
 
-const orderedSource = [
-  ...exactMatches,
-  ...cityMatches,
-  ...subMatches,
-  ...remainingMatches,
-];
+const fallbackItem = {
+  slug: "",
+  title: `${subLabel} en ${cityName}: aún no hay notas publicadas en esta sección`,
+  excerpt: "Publica entradas desde WordPress para verlas aquí.",
+  tags: [cityTag, subTag],
+  author: "SOY",
+  date: "",
+  image:
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80",
+};
 
-const fallbackPool = [
-  {
-    slug: "",
-    title: `${subLabel} en ${cityName}: aún no hay notas publicadas en esta sección`,
-    excerpt: "Publica entradas desde WordPress para verlas aquí.",
-    tags: [cityTag, subTag],
-    author: "SOY",
-    date: "",
-    image:
-      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80",
-  },
-];
+const pool = exactMatches.map((a) => ({
+  slug: a.slug,
+  title: a.title,
+  excerpt: a.excerpt,
+  tags: [cityTag, subTag],
+  author: a.author,
+  date: a.date,
+  image: a.image,
+}));
 
-const pool =
-  orderedSource.length > 0
-    ? orderedSource.map((a, idx) => ({
-        slug: a.slug,
-        title:
-          exactMatches.length === 0 && idx === 0
-            ? `${subLabel} en ${cityName}: ${a.title}`
-            : a.title,
-        excerpt: a.excerpt,
-        tags: [cityTag, subTag],
-        author: a.author,
-        date: a.date,
-        image: a.image,
-      }))
-    : fallbackPool;
-
-const leadItem = pool[0];
-const gridItems =
-  pool.length >= 8
-    ? pool.slice(0, 8)
-    : Array.from({ length: 8 }, (_, i) => pool[i % pool.length]);
+const leadItem = pool[0] ?? null;
+const gridItems = pool.slice(1, 9);
 ---
 
 <MainLayout title={`${subLabel} — ${cityName} | SOY`}>
@@ -155,79 +132,90 @@ const gridItems =
       </div>
     </div>
 
-    <!-- Nota principal de la plaza -->
-    <article class="grid grid-cols-1 lg:grid-cols-12 border border-neutral-200 bg-white group">
-      <div class="lg:col-span-5 p-6 md:p-8 flex flex-col justify-center">
-        <div class="flex flex-wrap gap-1.5 mb-3">
-          {leadItem.tags.map((tag) => (
-            <span class="bg-black text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-              {tag}
-            </span>
-          ))}
-        </div>
-        <h2 class="text-2xl md:text-3xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-          <a href={leadItem.slug ? `/nota/${leadItem.slug}` : "#"}>
-            {leadItem.title}
-          </a>
-        </h2>
-        <p class="text-xs md:text-sm italic text-neutral-600 mt-3 leading-relaxed">
-          {leadItem.excerpt}
-        </p>
-        <p class="text-[11px] text-neutral-500 mt-5">
-          <strong class="text-neutral-800">{leadItem.author}</strong>
-          {leadItem.date ? ` • ${leadItem.date}` : ""}
-        </p>
-      </div>
-
-      <a
-        href={leadItem.slug ? `/nota/${leadItem.slug}` : "#"}
-        class="lg:col-span-7 overflow-hidden bg-neutral-100 min-h-64 block"
-      >
-        <img
-          src={leadItem.image}
-          alt={leadItem.title}
-          class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-        />
-      </a>
-    </article>
-
-    <!-- Cuadrícula de notas de la subsección -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {gridItems.map((item) => (
-        <article class="group flex flex-col">
-          <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
-            <a
-              href={item.slug ? `/nota/${item.slug}` : "#"}
-              class="block w-full h-full"
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-            </a>
-            <div class="absolute bottom-2 left-2 flex gap-1">
-              {item.tags.map((tag, i) => (
-                <span
-                  class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
-                    i === item.tags.length - 1 ? "bg-soy-red" : "bg-black/85"
-                  }`}
-                >
+    {!leadItem ? (
+      <article class="border border-neutral-200 bg-white p-8 text-center">
+        <h2 class="text-xl font-bold text-neutral-900">{fallbackItem.title}</h2>
+        <p class="text-sm text-neutral-600 mt-2">{fallbackItem.excerpt}</p>
+      </article>
+    ) : (
+      <>
+        <!-- Nota principal de la plaza -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 border border-neutral-200 bg-white group">
+          <div class="lg:col-span-5 p-6 md:p-8 flex flex-col justify-center">
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              {leadItem.tags.map((tag) => (
+                <span class="bg-black text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
                   {tag}
                 </span>
               ))}
             </div>
+            <h2 class="text-2xl md:text-3xl font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+              <a href={leadItem.slug ? `/nota/${leadItem.slug}` : "#"}>
+                {leadItem.title}
+              </a>
+            </h2>
+            <p class="text-xs md:text-sm italic text-neutral-600 mt-3 leading-relaxed">
+              {leadItem.excerpt}
+            </p>
+            <p class="text-[11px] text-neutral-500 mt-5">
+              <strong class="text-neutral-800">{leadItem.author}</strong>
+              {leadItem.date ? ` • ${leadItem.date}` : ""}
+            </p>
           </div>
-          <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-            <a href={item.slug ? `/nota/${item.slug}` : "#"}>{item.title}</a>
-          </h3>
-          <p class="text-[11px] text-neutral-500 mt-1.5">
-            <strong class="text-neutral-700">{item.author}</strong>
-            {item.date ? ` • ${item.date}` : ""}
-          </p>
+
+          <a
+            href={leadItem.slug ? `/nota/${leadItem.slug}` : "#"}
+            class="lg:col-span-7 overflow-hidden bg-neutral-100 min-h-64 block"
+          >
+            <img
+              src={leadItem.image}
+              alt={leadItem.title}
+              class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+            />
+          </a>
         </article>
-      ))}
-    </section>
+
+        <!-- Cuadrícula de notas de la subsección -->
+        {gridItems.length > 0 && (
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {gridItems.map((item) => (
+              <article class="group flex flex-col">
+                <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
+                  <a
+                    href={item.slug ? `/nota/${item.slug}` : "#"}
+                    class="block w-full h-full"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </a>
+                  <div class="absolute bottom-2 left-2 flex gap-1">
+                    {item.tags.map((tag, i) => (
+                      <span
+                        class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
+                          i === item.tags.length - 1 ? "bg-soy-red" : "bg-black/85"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                  <a href={item.slug ? `/nota/${item.slug}` : "#"}>{item.title}</a>
+                </h3>
+                <p class="text-[11px] text-neutral-500 mt-1.5">
+                  <strong class="text-neutral-700">{item.author}</strong>
+                  {item.date ? ` • ${item.date}` : ""}
+                </p>
+              </article>
+            ))}
+          </section>
+        )}
+      </>
+    )}
   </main>
 
   <Footer />
