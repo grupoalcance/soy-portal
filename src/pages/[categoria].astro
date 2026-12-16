@@ -45,14 +45,9 @@ const fallbackItem = {
 
 const matching = allArticles.filter((a) => a.categorySlug === categorySlug);
 
-const orderedSource: ArticleItem[] = [
-  ...matching,
-  ...allArticles.filter((a) => a.categorySlug !== categorySlug),
-];
-
 const cards =
-  orderedSource.length > 0
-    ? orderedSource.map((m) => ({
+  matching.length > 0
+    ? matching.map((m) => ({
         slug: m.slug,
         title: m.title,
         excerpt: m.excerpt,
