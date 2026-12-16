@@ -42,3 +42,5 @@ jobs:
             cms/**
             **/brand/**
             brand/**
+            **/la-laguna/**
+            la-laguna/**
