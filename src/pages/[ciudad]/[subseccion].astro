@@ -65,10 +65,19 @@ const matchesCity = (article: ArticleItem) => {
   return Boolean(cityMatch || tagMatch);
 };
 
+const hasCategory = (article: ArticleItem, slug: string) =>
+  article.categorySlug === slug ||
+  Boolean(article.categorySlugs?.includes(slug));
+
 const matchesSub = (article: ArticleItem) => {
   const slugMatch =
-    article.categorySlug === subSlug ||
-    normalizeText(article.categorySlug).includes(normalizeText(subSlug));
+    hasCategory(article, subSlug) ||
+    normalizeText(article.categorySlug).includes(normalizeText(subSlug)) ||
+    Boolean(
+      article.categorySlugs?.some((s) =>
+        normalizeText(s).includes(normalizeText(subSlug)),
+      ),
+    );
   const catMatch = normalizeText(article.category).includes(targetSub);
   const tagMatch = article.tags.some((t) =>
     normalizeText(t).includes(targetSub),
