@@ -13,11 +13,15 @@ export function getStaticPaths() {
   ];
 
   const subsecciones = [
+    { slug: "nacional", label: "Nacional" },
     { slug: "entrevistas", label: "Entrevistas" },
-    { slug: "noticias", label: "Noticias" },
     { slug: "sociales", label: "Sociales" },
-    { slug: "portadas", label: "Portadas" },
+    { slug: "gastronomia", label: "Gastronomía" },
+    { slug: "lifestyle", label: "Lifestyle" },
     { slug: "branded-content", label: "Branded Content" },
+    { slug: "videos", label: "Videos" },
+    { slug: "noticias", label: "Noticias" },
+    { slug: "portadas", label: "Portadas" },
   ];
 
   return plazas.flatMap((plaza) =>

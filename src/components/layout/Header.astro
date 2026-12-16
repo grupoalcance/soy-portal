@@ -1,28 +1,26 @@
 ---
 import { Search, ChevronDown, CloudSun } from "lucide-astro";
 
+const subseccionesPlaza = [
+  { label: "Nacional", slug: "nacional" },
+  { label: "Entrevistas", slug: "entrevistas" },
+  { label: "Sociales", slug: "sociales" },
+  { label: "Gastronomía", slug: "gastronomia" },
+  { label: "Lifestyle", slug: "lifestyle" },
+  { label: "Branded Content", slug: "branded-content" },
+  { label: "Videos", slug: "videos" },
+];
+
 const plazas = [
   {
     nombre: "La Laguna",
     slug: "la-laguna",
-    subsecciones: [
-      "Entrevistas",
-      "Noticias",
-      "Sociales",
-      "Portadas",
-      "Branded Content",
-    ],
+    subsecciones: subseccionesPlaza,
   },
   {
     nombre: "Durango",
     slug: "durango",
-    subsecciones: [
-      "Entrevistas",
-      "Noticias",
-      "Sociales",
-      "Portadas",
-      "Branded Content",
-    ],
+    subsecciones: subseccionesPlaza,
   },
 ];
 
@@ -184,10 +182,10 @@ const fechaHoy = new Intl.DateTimeFormat("es-MX", {
               <div class="bg-white border border-neutral-200 shadow-lg py-2 rounded-xs">
                 {plaza.subsecciones.map((sub) => (
                   <a
-                    href={`/${plaza.slug}/${sub.toLowerCase().replace(/\s+/g, "-")}`}
+                    href={`/${plaza.slug}/${sub.slug}`}
                     class="block px-4 py-2 font-sans text-sm font-medium text-neutral-800 hover:bg-soy-paper hover:text-soy-red transition-colors"
                   >
-                    {sub}
+                    {sub.label}
                   </a>
                 ))}
               </div>
