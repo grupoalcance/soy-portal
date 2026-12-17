@@ -232,18 +232,38 @@ const sidebarItems = allArticles.slice(0, 4);
           </div>
         </div>
 
-        <div class="bg-black text-white p-5 text-center border-b-4 border-soy-red">
-          <p class="text-xs font-extrabold uppercase tracking-wider">
-            MEDIA KIT <span class="text-soy-red">2026</span>
-          </p>
-          <p class="text-xs text-neutral-300 mt-1.5">
-            Conoce nuestras ediciones y espacios editoriales.
-          </p>
+        <!-- Dos tarjetas laterales iguales a index.astro -->
+        <div class="space-y-3">
           <a
             href="/edicion-impresa"
-            class="inline-block mt-4 bg-soy-red hover:bg-soy-dark text-white text-xs font-bold uppercase px-4 py-2 transition-colors"
+            class="block bg-black text-white p-4 text-center border-b-4 border-soy-red transition-all duration-300 hover:-translate-y-1 hover:shadow-lg group"
           >
-            Revista Digital
+            <p class="text-xs font-extrabold uppercase tracking-wider">
+              REVISTA <span class="text-soy-red">DIGITAL</span>
+            </p>
+            <p class="text-[11px] text-neutral-300 mt-1">
+              Explora nuestra edición mensual en línea
+            </p>
+            <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1 transition-transform duration-300 group-hover:scale-105">
+              Ver Revista Digital
+            </span>
+          </a>
+
+          <a
+            href="https://wa.me/528711187926?text=Hola%2C%20me%20interesa%20aparecer%20en%20Revista%20SOY%20y%20solicitar%20m%C3%A1s%20informaci%C3%B3n."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block bg-gradient-to-r from-soy-black via-neutral-900 to-soy-red text-white p-4 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:brightness-105 group"
+          >
+            <p class="text-[10px] uppercase tracking-widest text-neutral-200">
+              ¿Te interesa aparecer en SOY?
+            </p>
+            <p class="text-sm font-extrabold tracking-wide mt-1">
+              Da clic aquí
+            </p>
+            <p class="text-[10px] text-white/90 mt-1 underline decoration-white/50 group-hover:decoration-white transition-all">
+              Solicita más información por WhatsApp
+            </p>
           </a>
         </div>
 

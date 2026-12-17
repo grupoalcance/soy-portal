@@ -424,12 +424,12 @@ const videosPlaylist = [
   </section>
 
   <main class="max-w-7xl mx-auto px-4 py-8 space-y-14">
-    <!-- 4. CINTA MEDIA KIT / SOY ROOM + SOCIALES -->
+   <!-- 4. CINTA MEDIA KIT / SOY ROOM + SOCIALES -->
     <section id="sociales" class="space-y-6">
-      <div class="max-w-4xl mx-auto bg-black text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-soy-red">
+      <div class="max-w-4xl mx-auto bg-black text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-soy-red transition-all duration-300 hover:border-white hover:shadow-lg">
         <div class="flex items-center gap-3">
           <span class="font-bold tracking-tight text-lg md:text-xl">
-            MEDIA KIT <span class="text-soy-red">2026</span>
+            MEDIA KIT <span class="text-soy-red">2027</span>
           </span>
           <span class="text-neutral-600">|</span>
           <span class="text-xs uppercase tracking-widest text-neutral-300">
@@ -445,10 +445,11 @@ const videosPlaylist = [
           </p>
         </div>
         <a
-          href="/videos"
-          class="bg-gradient-to-r from-soy-red to-soy-dark text-white text-xs font-bold px-4 py-1.5 rounded-xs hover:opacity-90 transition-opacity"
+          href="/media-kit-2027.pdf"
+          download="Media-Kit-SOY-2027.pdf"
+          class="bg-gradient-to-r from-soy-red to-soy-dark text-white text-xs font-bold px-4 py-2 rounded-xs transition-all duration-300 hover:scale-105 hover:shadow-md hover:brightness-110 active:scale-95"
         >
-          Videos & Podcast
+          Descargar
         </a>
       </div>
 
@@ -506,72 +507,41 @@ const videosPlaylist = [
             </article>
 
             <aside class="lg:col-span-3 space-y-3">
-              <div class="bg-black text-white p-4 text-center border-b-4 border-soy-red">
+              <!-- Bloque 1: Revista Digital -->
+              <a
+                href="/edicion-impresa"
+                class="block bg-black text-white p-4 text-center border-b-4 border-soy-red transition-all duration-300 hover:-translate-y-1 hover:shadow-lg group"
+              >
                 <p class="text-xs font-extrabold uppercase tracking-wider">
-                  MEDIA KIT <span class="text-soy-red">2026</span>
+                  REVISTA <span class="text-soy-red">DIGITAL</span>
                 </p>
                 <p class="text-[11px] text-neutral-300 mt-1">
-                  Conecta con nuestra comunidad
+                  Explora nuestra edición mensual en línea
                 </p>
-                <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1">
-                  Redes Sociales
+                <span class="inline-block mt-3 bg-soy-red text-white text-[10px] font-bold uppercase px-3 py-1 transition-transform duration-300 group-hover:scale-105">
+                  Ver Revista Digital
                 </span>
-              </div>
+              </a>
+
+              <!-- Bloque 2: WhatsApp para aparecer en SOY -->
               <a
-                href="#suscripcion"
-                class="block bg-gradient-to-r from-soy-black to-soy-red text-white p-4 text-center hover:opacity-95 transition-opacity"
+                href="https://wa.me/528711187926?text=Hola%2C%20me%20interesa%20aparecer%20en%20Revista%20SOY%20y%20solicitar%20m%C3%A1s%20informaci%C3%B3n."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block bg-gradient-to-r from-soy-black via-neutral-900 to-soy-red text-white p-4 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:brightness-105 group"
               >
                 <p class="text-[10px] uppercase tracking-widest text-neutral-200">
-                  Suscríbete a
+                  ¿Te interesa aparecer en SOY?
                 </p>
-                <p class="text-xl font-extrabold tracking-wide mt-0.5">SOY</p>
-                <p class="text-[10px] text-white/90 mt-1">
-                  Recibe lo más destacado
+                <p class="text-sm font-extrabold tracking-wide mt-1">
+                  Da clic aquí
+                </p>
+                <p class="text-[10px] text-white/90 mt-1 underline decoration-white/50 group-hover:decoration-white transition-all">
+                  Solicita más información por WhatsApp
                 </p>
               </a>
             </aside>
           </div>
-
-          {socialesGrid.length > 0 && (
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-              {socialesGrid.map((item) => (
-                <article class="group flex flex-col">
-                  <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
-                    <a href={item.href} class="block w-full h-full">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </a>
-                    <div class="absolute bottom-0 left-0 right-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/75 to-transparent">
-                      {item.tags.map((tag, idx) => (
-                        <span
-                          class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
-                            idx === item.tags.length - 1
-                              ? "bg-soy-red"
-                              : "bg-black/85"
-                          }`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
-                    <a href={item.href}>{item.title}</a>
-                  </h3>
-                  <p class="text-[11px] text-neutral-500 mt-1.5">
-                    <strong class="text-neutral-700">{item.author}</strong> •{" "}
-                    {item.date}
-                  </p>
-                </article>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </section>
 
     <!-- GASTRONOMÍA -->
     <section id="gastronomia" class="space-y-6">
