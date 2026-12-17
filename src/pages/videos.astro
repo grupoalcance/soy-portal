@@ -9,15 +9,19 @@ interface VideoItem {
   title: string;
   subtitle?: string;
   youtubeId?: string;
+  playlistId?: string;
   image: string;
 }
 
+const youtubePlaylistId = "PL4c7W4ssiuXBCfTZ3cv9cYkKPFJ1FSUUS";
+
 const soyVideos: VideoItem[] = [
   {
-    id: "cena-top-guadalajara",
-    title: "CENA TOP OF THE TOP – SOY",
-    subtitle: "ENTREVISTAS Y ENCUENTROS",
-    youtubeId: "dQw4w9WgXcQ",
+    id: "entrevistas-lista-completa",
+    title: "ENTREVISTAS – LISTA COMPLETA SOY",
+    subtitle: "LISTA DE REPRODUCCIÓN",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=80",
   },
@@ -25,7 +29,8 @@ const soyVideos: VideoItem[] = [
     id: "soy-restaurant-awards",
     title: "SOY RESTAURANT AWARDS 2026",
     subtitle: "GASTRONOMÍA",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
   },
@@ -33,7 +38,8 @@ const soyVideos: VideoItem[] = [
     id: "soy-restaurant-awards-monterrey",
     title: "SOY RESTAURANT AWARDS 2026 – MONTERREY",
     subtitle: "GASTRONOMÍA Y SOCIALES",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
   },
@@ -41,7 +47,8 @@ const soyVideos: VideoItem[] = [
     id: "liderazgo-parques-industriales",
     title: "DESARROLLO INDUSTRIAL Y CONECTIVIDAD REGIONAL",
     subtitle: "NEGOCIOS",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80",
   },
@@ -49,7 +56,8 @@ const soyVideos: VideoItem[] = [
     id: "parques-tecnologicos-soy",
     title: "PARQUES TECNOLÓGICOS: INFRAESTRUCTURA Y PRESTIGIO",
     subtitle: "BRANDED CONTENT",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
   },
@@ -57,7 +65,8 @@ const soyVideos: VideoItem[] = [
     id: "podcast-soy-room",
     title: "SOY ROOM PODCAST: LÍDERES Y VISIÓN EMPRESARIAL",
     subtitle: "PODCAST",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80",
   },
@@ -72,10 +81,18 @@ const activeVideo = soyVideos[0];
 
   <main class="max-w-6xl mx-auto px-4 py-8 space-y-8" data-videos-page>
     <!-- Encabezado de sección -->
-    <div class="border-b border-neutral-200 pb-2">
+    <div class="border-b border-neutral-200 pb-2 flex items-center justify-between gap-4">
       <h1 class="text-xl md:text-2xl font-sans font-bold text-neutral-900">
         Videos Exclusivos: Entrevistas y Podcast
       </h1>
+      <a
+        href={`https://youtube.com/playlist?list=${youtubePlaylistId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline shrink-0"
+      >
+        Ver lista en YouTube ›
+      </a>
     </div>
 
     <!-- Reproductor principal -->
@@ -131,7 +148,7 @@ const activeVideo = soyVideos[0];
             </div>
             <div class="flex items-center justify-between text-[11px] text-white">
               <span class="bg-black/70 px-2 py-0.5 rounded-xs font-medium">
-                0:00 / 3:01
+                Lista • SOY
               </span>
               <span class="bg-black/80 px-2.5 py-1 rounded-xs font-bold uppercase tracking-wider">
                 SOY TV
@@ -164,6 +181,7 @@ const activeVideo = soyVideos[0];
           data-title={vid.title}
           data-image={vid.image}
           data-youtube={vid.youtubeId || ""}
+          data-playlist={vid.playlistId || ""}
           class="group cursor-pointer flex flex-col"
         >
           <div class="relative overflow-hidden bg-neutral-900 aspect-video mb-2.5">
@@ -210,11 +228,30 @@ const activeVideo = soyVideos[0];
     const iframeWrap = page.querySelector("[data-player-iframe-wrap]");
     const playBtn = page.querySelector("[data-play-trigger]");
 
+    const buildEmbedUrl = (vid) => {
+      if (vid?.playlist) {
+        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(vid.playlist)}&autoplay=1`;
+      }
+      if (vid?.youtube) {
+        return `https://www.youtube.com/embed/${encodeURIComponent(vid.youtube)}?autoplay=1`;
+      }
+      return "";
+    };
+
+    const launchPlayer = (vid) => {
+      const embedUrl = buildEmbedUrl(vid);
+      if (!embedUrl || !iframeWrap || !overlay) return;
+      iframeWrap.innerHTML = `<iframe class="w-full h-full" src="${embedUrl}" title="${vid?.title || "Videos SOY"}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      iframeWrap.classList.remove("hidden");
+      overlay.classList.add("hidden");
+    };
+
     let currentVideo = cards[0]
       ? {
           title: cards[0].getAttribute("data-title") || "",
           image: cards[0].getAttribute("data-image") || "",
           youtube: cards[0].getAttribute("data-youtube") || "",
+          playlist: cards[0].getAttribute("data-playlist") || "",
         }
       : null;
 
@@ -223,8 +260,9 @@ const activeVideo = soyVideos[0];
       const title = card.getAttribute("data-title") || "";
       const image = card.getAttribute("data-image") || "";
       const youtube = card.getAttribute("data-youtube") || "";
+      const playlist = card.getAttribute("data-playlist") || "";
 
-      currentVideo = { title, image, youtube };
+      currentVideo = { title, image, youtube, playlist };
 
       if (poster) poster.setAttribute("src", image);
       if (topTitle) topTitle.textContent = title;
@@ -235,10 +273,8 @@ const activeVideo = soyVideos[0];
         badge?.classList.toggle("hidden", i !== idx);
       });
 
-      if (autoplay && youtube && iframeWrap && overlay) {
-        iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${youtube}?autoplay=1" title="${title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-        iframeWrap.classList.remove("hidden");
-        overlay.classList.add("hidden");
+      if (autoplay) {
+        launchPlayer(currentVideo);
       } else if (iframeWrap && overlay) {
         iframeWrap.innerHTML = "";
         iframeWrap.classList.add("hidden");
@@ -248,7 +284,7 @@ const activeVideo = soyVideos[0];
 
     cards.forEach((card) => {
       card.addEventListener("click", () => {
-        selectVideo(card, false);
+        selectVideo(card, true);
         page.querySelector("[data-player-stage]")?.scrollIntoView({
           behavior: "smooth",
           block: "nearest",
@@ -258,10 +294,7 @@ const activeVideo = soyVideos[0];
 
     playBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!currentVideo?.youtube || !iframeWrap || !overlay) return;
-      iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${currentVideo.youtube}?autoplay=1" title="${currentVideo.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-      iframeWrap.classList.remove("hidden");
-      overlay.classList.add("hidden");
+      launchPlayer(currentVideo);
     });
   })();
 </script>
