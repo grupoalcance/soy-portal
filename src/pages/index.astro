@@ -147,32 +147,38 @@ const brandedFiltered = articles.filter(
 );
 const brandedCards = pickExact(brandedFiltered, 4).map(toCard);
 
+const youtubePlaylistId = "PL4c7W4ssiuXBCfTZ3cv9cYkKPFJ1FSUUS";
+
 const videosPlaylist = [
   {
-    title: "CENA TOP OF THE TOP - GUADALAJARA",
-    subtitle: "SOY",
-    youtubeId: "dQw4w9WgXcQ",
+    title: "Entrevistas — Lista Completa SOY",
+    subtitle: "Lista de reproducción • YouTube",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
-      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80",
   },
   {
     title: "Desarrollo de parque industrial y conectividad regional",
     subtitle: "SOY",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=400&q=80",
   },
   {
     title: "Parques tecnológicos: infraestructura y prestigio empresarial",
     subtitle: "SOY",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80",
   },
   {
     title: "Innovación legal y transformación corporativa en México",
     subtitle: "SOY",
-    youtubeId: "dQw4w9WgXcQ",
+    youtubeId: "",
+    playlistId: youtubePlaylistId,
     image:
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80",
   },
@@ -710,7 +716,7 @@ const videosPlaylist = [
       )}
     </section>
 
-    <!-- 6. VIDEOS + FRANJA REVISTA DIGITAL -->
+    <!-- 6. VIDEOS + LISTA DE REPRODUCCIÓN YOUTUBE -->
     <section id="videos" class="space-y-12" data-home-videos>
       <div class="space-y-6">
         <div class="border-b-2 border-black flex items-center justify-between">
@@ -718,7 +724,9 @@ const videosPlaylist = [
             Videos
           </span>
           <a
-            href="/videos"
+            href={`https://youtube.com/playlist?list=${youtubePlaylistId}`}
+            target="_blank"
+            rel="noopener noreferrer"
             class="text-xs font-bold uppercase tracking-wider text-soy-red hover:underline"
           >
             Ver todos los videos ›
@@ -749,7 +757,7 @@ const videosPlaylist = [
               <button
                 type="button"
                 data-home-play
-                aria-label="Reproducir video"
+                aria-label="Reproducir lista de videos"
                 class="w-16 h-12 bg-soy-red hover:bg-soy-dark text-white rounded-lg flex items-center justify-center shadow-lg transition-transform group-hover:scale-105 cursor-pointer"
               >
                 <span class="text-xl ml-0.5">▶</span>
@@ -775,6 +783,7 @@ const videosPlaylist = [
                   data-title={vid.title}
                   data-image={vid.image}
                   data-youtube={vid.youtubeId}
+                  data-playlist={vid.playlistId}
                   class={`flex items-center gap-3 p-2 rounded-xs cursor-pointer transition-colors ${
                     idx === 0 ? "bg-neutral-800" : "hover:bg-neutral-800/60"
                   }`}
@@ -888,12 +897,19 @@ const videosPlaylist = [
             title: items[0].getAttribute("data-title") || "",
             image: items[0].getAttribute("data-image") || "",
             youtube: items[0].getAttribute("data-youtube") || "",
+            playlist: items[0].getAttribute("data-playlist") || "",
           }
         : null;
 
       const playVideo = (vid) => {
-        if (!vid?.youtube || !iframeWrap || !overlay) return;
-        iframeWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${vid.youtube}?autoplay=1" title="${vid.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        if (!iframeWrap || !overlay) return;
+        const embedUrl = vid?.playlist
+          ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(vid.playlist)}&autoplay=1`
+          : vid?.youtube
+            ? `https://www.youtube.com/embed/${encodeURIComponent(vid.youtube)}?autoplay=1`
+            : "";
+        if (!embedUrl) return;
+        iframeWrap.innerHTML = `<iframe class="w-full h-full" src="${embedUrl}" title="${vid?.title || "Lista de Videos SOY"}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         iframeWrap.classList.remove("hidden");
         overlay.classList.add("hidden");
       };
@@ -904,6 +920,7 @@ const videosPlaylist = [
             title: item.getAttribute("data-title") || "",
             image: item.getAttribute("data-image") || "",
             youtube: item.getAttribute("data-youtube") || "",
+            playlist: item.getAttribute("data-playlist") || "",
           };
           if (poster && active.image) poster.setAttribute("src", active.image);
           if (titleEl) titleEl.textContent = active.title;
