@@ -1,5 +1,13 @@
 ---
-const plazas = ["La Laguna", "Durango"];
+const plazas = [
+  { nombre: "Torreón", slug: "torreon" },
+  { nombre: "Durango", slug: "durango" },
+  { nombre: "Chihuahua", slug: "chihuahua" },
+  { nombre: "Monterrey", slug: "monterrey" },
+  { nombre: "Mazatlán", slug: "mazatlan" },
+  { nombre: "Saltillo", slug: "saltillo" },
+];
+
 const secciones = [
   "Nacional",
   "Entrevistas",
@@ -9,6 +17,7 @@ const secciones = [
   "Branded Content",
   "Videos",
 ];
+
 const anioActual = new Date().getFullYear();
 ---
 
@@ -83,14 +92,10 @@ const anioActual = new Date().getFullYear();
           {plazas.map((plaza) => (
             <li>
               <a
-                href={`/${plaza
-                  .toLowerCase()
-                  .normalize("NFD")
-                  .replace(/[\u0300-\u036f]/g, "")
-                  .replace(/\s+/g, "-")}`}
+                href={`/${plaza.slug}/entrevistas`}
                 class="hover:text-white transition-colors"
               >
-                {plaza}
+                {plaza.nombre}
               </a>
             </li>
           ))}
