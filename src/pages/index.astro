@@ -85,8 +85,7 @@ const ultimasNoticias = ultimasNoticiasItems.map((item) => ({
 
 const nacionalFiltered = articles.filter(
   (a) =>
-    hasCategory(a, "nacional") ||
-    a.tags.some((t) => t.includes("NACIONAL")),
+    hasCategory(a, "nacional") || a.tags.some((t) => t.includes("NACIONAL")),
 );
 const nacionalCards = pickExact(nacionalFiltered, 4).map(toCard);
 
@@ -98,9 +97,7 @@ const entrevistasFiltered = articles.filter(
 const entrevistasDark = pickExact(entrevistasFiltered, 8).map(toCard);
 
 const socialesFiltered = articles.filter(
-  (a) =>
-    hasCategory(a, "sociales") ||
-    a.tags.some((t) => t.includes("SOCIAL")),
+  (a) => hasCategory(a, "sociales") || a.tags.some((t) => t.includes("SOCIAL")),
 );
 const socialesPool = pickExact(socialesFiltered, 9);
 const socialesFirst = socialesPool[0] ?? null;
@@ -119,11 +116,9 @@ const socialesLead = socialesFirst
     }
   : null;
 const socialesGrid = socialesFirst
-  ? pickExact(
-      socialesPool.slice(1),
-      8,
-      new Set([socialesFirst.slug]),
-    ).map(toCard)
+  ? pickExact(socialesPool.slice(1), 8, new Set([socialesFirst.slug])).map(
+      toCard,
+    )
   : [];
 
 const gastronomiaFiltered = articles.filter(
@@ -135,8 +130,7 @@ const gastronomiaCards = pickExact(gastronomiaFiltered, 4).map(toCard);
 
 const lifestyleFiltered = articles.filter(
   (a) =>
-    hasCategory(a, "lifestyle") ||
-    a.tags.some((t) => t.includes("LIFESTYLE")),
+    hasCategory(a, "lifestyle") || a.tags.some((t) => t.includes("LIFESTYLE")),
 );
 const lifestyleCards = pickExact(lifestyleFiltered, 4).map(toCard);
 
@@ -347,7 +341,9 @@ const videosPlaylist = [
         </a>
       </div>
       {nacionalCards.length === 0 ? (
-        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Nacional.</p>
+        <p class="text-sm text-neutral-500 py-2">
+          Aún no hay notas en Nacional.
+        </p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {nacionalCards.map((item) => (
@@ -506,8 +502,10 @@ const videosPlaylist = [
                   </p>
                 </div>
                 <p class="text-[11px] text-neutral-500 mt-5 text-left">
-                  <strong class="text-neutral-800">{socialesLead.author}</strong> •{" "}
-                  {socialesLead.date}
+                  <strong class="text-neutral-800">
+                    {socialesLead.author}
+                  </strong>{" "}
+                  • {socialesLead.date}
                 </p>
               </div>
             </article>
@@ -604,7 +602,9 @@ const videosPlaylist = [
         </a>
       </div>
       {gastronomiaCards.length === 0 ? (
-        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Gastronomía.</p>
+        <p class="text-sm text-neutral-500 py-2">
+          Aún no hay notas en Gastronomía.
+        </p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {gastronomiaCards.map((item) => (
@@ -646,7 +646,9 @@ const videosPlaylist = [
         </a>
       </div>
       {lifestyleCards.length === 0 ? (
-        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Lifestyle.</p>
+        <p class="text-sm text-neutral-500 py-2">
+          Aún no hay notas en Lifestyle.
+        </p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {lifestyleCards.map((item) => (
@@ -688,7 +690,9 @@ const videosPlaylist = [
         </a>
       </div>
       {brandedCards.length === 0 ? (
-        <p class="text-sm text-neutral-500 py-2">Aún no hay notas en Branded Content.</p>
+        <p class="text-sm text-neutral-500 py-2">
+          Aún no hay notas en Branded Content.
+        </p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {brandedCards.map((item) => (
@@ -903,11 +907,14 @@ const videosPlaylist = [
 
       const playVideo = (vid) => {
         if (!iframeWrap || !overlay) return;
-        const embedUrl = vid?.playlist
-          ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(vid.playlist)}&autoplay=1`
-          : vid?.youtube
-            ? `https://www.youtube.com/embed/${encodeURIComponent(vid.youtube)}?autoplay=1`
-            : "";
+        let embedUrl = "";
+        if (vid?.youtube && vid?.playlist) {
+          embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(vid.youtube)}?list=${encodeURIComponent(vid.playlist)}&autoplay=1`;
+        } else if (vid?.playlist) {
+          embedUrl = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(vid.playlist)}&autoplay=1`;
+        } else if (vid?.youtube) {
+          embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(vid.youtube)}?autoplay=1`;
+        }
         if (!embedUrl) return;
         iframeWrap.innerHTML = `<iframe class="w-full h-full" src="${embedUrl}" title="${vid?.title || "Lista de Videos SOY"}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         iframeWrap.classList.remove("hidden");
