@@ -424,7 +424,7 @@ const videosPlaylist = [
   </section>
 
   <main class="max-w-7xl mx-auto px-4 py-8 space-y-14">
-   <!-- 4. CINTA MEDIA KIT / SOY ROOM + SOCIALES -->
+    <!-- 4. CINTA MEDIA KIT / SOY ROOM + SOCIALES -->
     <section id="sociales" class="space-y-6">
       <div class="max-w-4xl mx-auto bg-black text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2 border-soy-red transition-all duration-300 hover:border-white hover:shadow-lg">
         <div class="flex items-center gap-3">
@@ -542,6 +542,47 @@ const videosPlaylist = [
               </a>
             </aside>
           </div>
+
+          {socialesGrid.length > 0 && (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+              {socialesGrid.map((item) => (
+                <article class="group flex flex-col">
+                  <div class="relative overflow-hidden bg-neutral-100 aspect-[16/10] mb-3">
+                    <a href={item.href} class="block w-full h-full">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </a>
+                    <div class="absolute bottom-0 left-0 right-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/75 to-transparent">
+                      {item.tags.map((tag, idx) => (
+                        <span
+                          class={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 text-white ${
+                            idx === item.tags.length - 1
+                              ? "bg-soy-red"
+                              : "bg-black/85"
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <h3 class="text-base font-bold leading-snug text-neutral-900 group-hover:text-soy-red transition-colors">
+                    <a href={item.href}>{item.title}</a>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500 mt-1.5">
+                    <strong class="text-neutral-700">{item.author}</strong> •{" "}
+                    {item.date}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
 
     <!-- GASTRONOMÍA -->
     <section id="gastronomia" class="space-y-6">
@@ -882,4 +923,3 @@ const videosPlaylist = [
     }
   })();
 </script>
-
