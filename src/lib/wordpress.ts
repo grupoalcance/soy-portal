@@ -23,6 +23,8 @@ const WP_BASE_URL = (
   import.meta.env.PUBLIC_WP_URL || "https://revistasoy.com.mx/cms"
 ).replace(/\/+$/, "");
 
+const REQUEST_TIMEOUT_MS = 15000;
+
 function stripHtml(html = ""): string {
   return html.replace(/<[^>]*>/g, "").trim();
 }
@@ -139,28 +141,50 @@ function mapPostToArticle(post: any): ArticleItem {
   };
 }
 
+async function fetchWithTimeout(url: string): Promise<Response> {
+  return fetch(url, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+}
+
 export async function getAllArticles(): Promise<ArticleItem[]> {
   const firstUrl = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=100&page=1`;
-  const firstRes = await fetch(firstUrl);
 
-  if (!firstRes.ok) {
-    throw new Error(
-      `Error al consultar WordPress (${firstRes.status}): ${firstUrl}`,
-    );
-  }
+  try {
+    const firstRes = await fetchWithTimeout(firstUrl);
 
-  const totalPages = Number(firstRes.headers.get("X-WP-TotalPages") || "1");
-  const firstPosts = await firstRes.json();
-  const allPosts: any[] = [...firstPosts];
-
-  for (let page = 2; page <= totalPages; page++) {
-    const pageUrl = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=100&page=${page}`;
-    const res = await fetch(pageUrl);
-    if (res.ok) {
-      const pagePosts = await res.json();
-      allPosts.push(...pagePosts);
+    if (!firstRes.ok) {
+      console.warn(
+        `No se pudo consultar WordPress (${firstRes.status}): ${firstUrl}`,
+      );
+      return [];
     }
-  }
 
-  return allPosts.map(mapPostToArticle);
+    const totalPages = Number(firstRes.headers.get("X-WP-TotalPages") || "1");
+    const firstPosts = await firstRes.json();
+    const allPosts: any[] = Array.isArray(firstPosts) ? [...firstPosts] : [];
+
+    for (let page = 2; page <= totalPages; page++) {
+      const pageUrl = `${WP_BASE_URL}/wp-json/wp/v2/posts?_embed&per_page=100&page=${page}`;
+      try {
+        const res = await fetchWithTimeout(pageUrl);
+        if (res.ok) {
+          const pagePosts = await res.json();
+          if (Array.isArray(pagePosts)) {
+            allPosts.push(...pagePosts);
+          }
+        }
+      } catch (pageError) {
+        console.warn(
+          `Error al consultar página ${page} de WordPress:`,
+          pageError,
+        );
+      }
+    }
+
+    return allPosts.map(mapPostToArticle);
+  } catch (error) {
+    console.warn("Error al conectar con WordPress durante el build:", error);
+    return [];
+  }
 }
