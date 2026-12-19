@@ -11,6 +11,7 @@ export interface ArticleItem {
   date: string;
   readTime: string;
   image: string;
+  galleryImages?: string[];
   photoCaption?: string;
   toc?: string[];
   body: string[];

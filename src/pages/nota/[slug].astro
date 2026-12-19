@@ -25,6 +25,7 @@ const article: ArticleItem =
 
 const related = allArticles.filter((a) => a.slug !== article.slug).slice(0, 4);
 const sidebarItems = allArticles.slice(0, 4);
+const gallerySlides = article.galleryImages ?? [];
 ---
 
 <MainLayout title={`${article.title} | SOY`} description={article.excerpt}>
@@ -113,6 +114,63 @@ const sidebarItems = allArticles.slice(0, 4);
             </p>
           ))}
         </div>
+
+        {gallerySlides.length > 0 && (
+          <section
+            data-article-gallery
+            aria-label="Galería de imágenes del artículo"
+            class="space-y-3 pt-2"
+          >
+            <div class="relative overflow-hidden bg-neutral-950 aspect-[16/10] border border-neutral-200 group">
+              {gallerySlides.map((imgSrc, idx) => (
+                <img
+                  data-gallery-slide
+                  src={imgSrc}
+                  alt={`${article.title} — foto ${idx + 1}`}
+                  class={`w-full h-full object-cover transition-opacity duration-500 ${
+                    idx === 0 ? "block opacity-100" : "hidden opacity-0"
+                  }`}
+                />
+              ))}
+
+              {gallerySlides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    data-gallery-prev
+                    aria-label="Imagen anterior"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-xl transition-colors cursor-pointer"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    data-gallery-next
+                    aria-label="Siguiente imagen"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-xl transition-colors cursor-pointer"
+                  >
+                    ›
+                  </button>
+
+                  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/60 px-3 py-1.5 rounded-full">
+                    {gallerySlides.map((_, idx) => (
+                      <button
+                        type="button"
+                        data-gallery-dot={idx}
+                        aria-label={`Ir a foto ${idx + 1}`}
+                        class={`w-2.5 h-2.5 rounded-full transition-colors cursor-pointer ${
+                          idx === 0
+                            ? "bg-soy-red"
+                            : "bg-white/60 hover:bg-white"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        )}
 
         {article.toc && article.toc.length > 0 && (
           <div class="border border-neutral-200 bg-soy-paper p-5 rounded-xs space-y-3">
@@ -303,3 +361,65 @@ const sidebarItems = allArticles.slice(0, 4);
 
   <Footer />
 </MainLayout>
+
+<script is:inline>
+  (() => {
+    const gallery = document.querySelector("[data-article-gallery]");
+    if (!gallery) return;
+
+    const slides = Array.from(gallery.querySelectorAll("[data-gallery-slide]"));
+    const dots = Array.from(gallery.querySelectorAll("[data-gallery-dot]"));
+    const prevBtn = gallery.querySelector("[data-gallery-prev]");
+    const nextBtn = gallery.querySelector("[data-gallery-next]");
+    const total = slides.length;
+
+    if (total <= 1) return;
+
+    let current = 0;
+    const intervalMs = 4500;
+
+    const render = (index) => {
+      current = (index + total) % total;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle("hidden", !active);
+        slide.classList.toggle("block", active);
+        slide.classList.toggle("opacity-100", active);
+        slide.classList.toggle("opacity-0", !active);
+      });
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.classList.toggle("bg-soy-red", active);
+        dot.classList.toggle("bg-white/60", !active);
+      });
+    };
+
+    let timer = setInterval(() => render(current + 1), intervalMs);
+
+    const restartTimer = () => {
+      clearInterval(timer);
+      timer = setInterval(() => render(current + 1), intervalMs);
+    };
+
+    prevBtn?.addEventListener("click", () => {
+      render(current - 1);
+      restartTimer();
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      render(current + 1);
+      restartTimer();
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const target = Number(dot.getAttribute("data-gallery-dot")) || 0;
+        render(target);
+        restartTimer();
+      });
+    });
+
+    gallery.addEventListener("mouseenter", () => clearInterval(timer));
+    gallery.addEventListener("mouseleave", restartTimer);
+  })();
+</script>

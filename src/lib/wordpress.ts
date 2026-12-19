@@ -56,6 +56,37 @@ function htmlToParagraphs(html = ""): string[] {
   return plain ? [plain] : [];
 }
 
+function extractGalleryImages(html = "", featuredImage = ""): string[] {
+  if (!html) return [];
+
+  const galleryBlocks = [
+    ...html.matchAll(
+      /<(?:figure|div)[^>]*class="[^"]*(?:wp-block-gallery|gallery|slider|carousel|swiper|metaslider|nivoSlider|soliloquy)[^"]*"[^>]*>([\s\S]*?)<\/(?:figure|div)>/gi,
+    ),
+  ];
+
+  const sourceHtml =
+    galleryBlocks.length > 0
+      ? galleryBlocks.map((match) => match[1]).join("\n")
+      : html;
+
+  const imgMatches = [
+    ...sourceHtml.matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi),
+  ];
+  const urls: string[] = [];
+
+  for (const match of imgMatches) {
+    const rawUrl = decodeHtmlEntities(match[1] || "").trim();
+    if (!rawUrl || rawUrl.startsWith("data:")) continue;
+    if (featuredImage && rawUrl === featuredImage) continue;
+    if (!urls.includes(rawUrl)) {
+      urls.push(rawUrl);
+    }
+  }
+
+  return urls;
+}
+
 function formatSpanishDate(isoDate = ""): string {
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return isoDate;
@@ -74,7 +105,8 @@ function estimateReadTime(paragraphs: string[]): string {
 
 function mapPostToArticle(post: any): ArticleItem {
   const title = cleanText(post?.title?.rendered ?? "Sin título");
-  const body = htmlToParagraphs(post?.content?.rendered ?? "");
+  const rawContent = post?.content?.rendered ?? "";
+  const body = htmlToParagraphs(rawContent);
   const rawExcerpt = cleanText(post?.excerpt?.rendered ?? "");
   const excerpt = rawExcerpt || body[0] || "";
 
@@ -82,6 +114,8 @@ function mapPostToArticle(post: any): ArticleItem {
   const image =
     media?.source_url ||
     "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80";
+
+  const galleryImages = extractGalleryImages(rawContent, image);
 
   const authorName = post?._embedded?.author?.[0]?.name || "SOY";
 
@@ -133,6 +167,7 @@ function mapPostToArticle(post: any): ArticleItem {
     date: formatSpanishDate(post.date),
     readTime: estimateReadTime(body),
     image,
+    galleryImages,
     photoCaption: media?.caption?.rendered
       ? cleanText(media.caption.rendered)
       : undefined,
