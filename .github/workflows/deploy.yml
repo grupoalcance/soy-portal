@@ -29,6 +29,17 @@ jobs:
           PUBLIC_WP_URL: https://revistasoy.com.mx/cms
         run: npm run build
 
+      - name: Verify SSH target folder exists
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            ls -la /home/u492244081/domains/revistasoy.com.mx/public_html/cms >/dev/null
+
       - name: Deploy dist to Hostinger via SSH/rsync
         uses: easingthemes/ssh-deploy@v5.0.0
         env:
@@ -37,5 +48,5 @@ jobs:
           REMOTE_PORT: ${{ secrets.SSH_PORT }}
           REMOTE_USER: ${{ secrets.SSH_USER }}
           SOURCE: "dist/"
-          TARGET: "public_html/"
-          ARGS: "-rlvz --delete --exclude='cms/**' --exclude='brand/**' --exclude='la-laguna/**'"
+          TARGET: "domains/revistasoy.com.mx/public_html/"
+          ARGS: "-rlvz --delete --exclude='cms/**' --exclude='brand/**' --exclude='la-laguna/**' --exclude='img/**' --exclude='pdf/**'"
