@@ -15,8 +15,20 @@
 @layer base {
     html {
         font-family: var(--font-sans);
+        font-size: 100%;
         color: var(--color-soy-black);
         background-color: #ffffff;
+    }
+
+    @media (min-width: 1024px) {
+        html {
+            font-size: 106.25%;
+            /* ~17px base en escritorio */
+        }
+    }
+
+    body {
+        line-height: 1.65;
     }
 
     h1,
