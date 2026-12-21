@@ -121,14 +121,17 @@ const gallerySlides = article.galleryImages ?? [];
             aria-label="Galería de imágenes del artículo"
             class="space-y-3 pt-2"
           >
-            <div class="relative overflow-hidden bg-neutral-950 aspect-[16/10] border border-neutral-200 group">
+            <div class="relative overflow-hidden bg-neutral-950 aspect-[16/10] border border-neutral-200 select-none">
               {gallerySlides.map((imgSrc, idx) => (
                 <img
                   data-gallery-slide
                   src={imgSrc}
                   alt={`${article.title} — foto ${idx + 1}`}
-                  class={`w-full h-full object-cover transition-opacity duration-500 ${
-                    idx === 0 ? "block opacity-100" : "hidden opacity-0"
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  class={`absolute inset-0 w-full h-full object-contain transition-opacity duration-300 ${
+                    idx === 0
+                      ? "opacity-100 z-10"
+                      : "opacity-0 z-0 pointer-events-none"
                   }`}
                 />
               ))}
@@ -139,7 +142,7 @@ const gallerySlides = article.galleryImages ?? [];
                     type="button"
                     data-gallery-prev
                     aria-label="Imagen anterior"
-                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-xl transition-colors cursor-pointer"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-2xl leading-none transition-colors cursor-pointer"
                   >
                     ‹
                   </button>
@@ -147,12 +150,19 @@ const gallerySlides = article.galleryImages ?? [];
                     type="button"
                     data-gallery-next
                     aria-label="Siguiente imagen"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-xl transition-colors cursor-pointer"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-black/75 hover:bg-soy-red text-white flex items-center justify-center text-2xl leading-none transition-colors cursor-pointer"
                   >
                     ›
                   </button>
 
-                  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/60 px-3 py-1.5 rounded-full">
+                  <div
+                    data-gallery-counter
+                    class="absolute top-3 right-3 z-20 bg-black/75 text-white text-[11px] font-semibold px-2.5 py-1 rounded-xs"
+                  >
+                    1 / {gallerySlides.length}
+                  </div>
+
+                  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/65 px-3 py-1.5 rounded-full">
                     {gallerySlides.map((_, idx) => (
                       <button
                         type="button"
@@ -369,6 +379,7 @@ const gallerySlides = article.galleryImages ?? [];
 
     const slides = Array.from(gallery.querySelectorAll("[data-gallery-slide]"));
     const dots = Array.from(gallery.querySelectorAll("[data-gallery-dot]"));
+    const counter = gallery.querySelector("[data-gallery-counter]");
     const prevBtn = gallery.querySelector("[data-gallery-prev]");
     const nextBtn = gallery.querySelector("[data-gallery-next]");
     const total = slides.length;
@@ -382,16 +393,20 @@ const gallerySlides = article.galleryImages ?? [];
       current = (index + total) % total;
       slides.forEach((slide, i) => {
         const active = i === current;
-        slide.classList.toggle("hidden", !active);
-        slide.classList.toggle("block", active);
         slide.classList.toggle("opacity-100", active);
+        slide.classList.toggle("z-10", active);
         slide.classList.toggle("opacity-0", !active);
+        slide.classList.toggle("z-0", !active);
+        slide.classList.toggle("pointer-events-none", !active);
       });
       dots.forEach((dot, i) => {
         const active = i === current;
         dot.classList.toggle("bg-soy-red", active);
         dot.classList.toggle("bg-white/60", !active);
       });
+      if (counter) {
+        counter.textContent = `${current + 1} / ${total}`;
+      }
     };
 
     let timer = setInterval(() => render(current + 1), intervalMs);
