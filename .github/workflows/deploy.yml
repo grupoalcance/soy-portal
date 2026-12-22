@@ -40,13 +40,30 @@ jobs:
             set -e
             ls -la /home/u492244081/domains/revistasoy.com.mx/public_html/cms >/dev/null
 
-      - name: Deploy dist to Hostinger via SSH/rsync
-        uses: easingthemes/ssh-deploy@v5.0.0
+      - name: Install SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Deploy dist to Hostinger via rsync --delete
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "${SSH_PORT:-65002}" -H "${SSH_HOST}" >> ~/.ssh/known_hosts 2>/dev/null || true
+          rsync -rlvz --delete \
+            -e "ssh -p ${SSH_PORT:-65002}" \
+            --exclude="cms/**" \
+            --exclude="cms" \
+            --exclude="brand/**" \
+            --exclude="brand" \
+            --exclude="la-laguna/**" \
+            --exclude="la-laguna" \
+            --exclude="img/**" \
+            --exclude="img" \
+            --exclude="pdf/**" \
+            --exclude="pdf" \
+            dist/ "${SSH_USER}@${SSH_HOST}:/home/u492244081/domains/revistasoy.com.mx/public_html/"
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          REMOTE_HOST: ${{ secrets.SSH_HOST }}
-          REMOTE_PORT: ${{ secrets.SSH_PORT }}
-          REMOTE_USER: ${{ secrets.SSH_USER }}
-          SOURCE: "dist/"
-          TARGET: "domains/revistasoy.com.mx/public_html/"
-          ARGS: "-rlvz --delete --exclude='cms/**' --exclude='brand/**' --exclude='la-laguna/**' --exclude='img/**' --exclude='pdf/**'"
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
