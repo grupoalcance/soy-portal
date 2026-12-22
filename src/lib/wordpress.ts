@@ -31,6 +31,7 @@ function stripHtml(html = ""): string {
 
 function decodeHtmlEntities(text = ""): string {
   return text
+    .replace(/&hellip;|&#8230;/g, "…")
     .replace(/&#8217;/g, "’")
     .replace(/&#8216;/g, "‘")
     .replace(/&#8220;/g, "“")
@@ -39,12 +40,14 @@ function decodeHtmlEntities(text = ""): string {
     .replace(/&#8212;/g, "—")
     .replace(/&#038;|&amp;/g, "&")
     .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#039;/g, "'")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
 function cleanText(html = ""): string {
-  return decodeHtmlEntities(stripHtml(html));
+  return decodeHtmlEntities(stripHtml(html)).replace(/\s+/g, " ").trim();
 }
 
 function htmlToParagraphs(html = ""): string[] {
@@ -67,7 +70,13 @@ function normalizeImageKey(url = ""): string {
 }
 
 function pickImageUrlFromTag(imgTag = ""): string {
-  const attrs = ["data-full-url", "data-orig-file", "data-src", "data-lazy-src", "src"];
+  const attrs = [
+    "data-full-url",
+    "data-orig-file",
+    "data-src",
+    "data-lazy-src",
+    "src",
+  ];
   for (const attr of attrs) {
     const match = imgTag.match(new RegExp(`${attr}=["']([^"']+)["']`, "i"));
     if (match?.[1]) {
@@ -118,7 +127,6 @@ function extractImagesFromHtml(html = "", featuredImage = ""): string[] {
 function extractGalleryImages(html = "", featuredImage = ""): string[] {
   if (!html) return [];
 
-  // 1. Intenta capturar bloques de galería de Gutenberg / WP (incluyendo anidados)
   const galleryMatches = [
     ...html.matchAll(
       /<(?:figure|div)[^>]*class="[^"]*(?:wp-block-gallery|wp-block-jetpack-tiled-gallery|gallery|slider|carousel|swiper|metaslider)[^"]*"[^>]*>([\s\S]*?)<\/(?:figure|div)>/gi,
@@ -132,7 +140,6 @@ function extractGalleryImages(html = "", featuredImage = ""): string[] {
     return fromGallery;
   }
 
-  // 2. Respaldo: si no detectó múltiples en el bloque, toma todas las imágenes del cuerpo
   const fromContent = extractImagesFromHtml(html, featuredImage);
   return fromContent.length > 0 ? fromContent : fromGallery;
 }
@@ -153,6 +160,21 @@ function estimateReadTime(paragraphs: string[]): string {
   return `${minutes} Min Lectura`;
 }
 
+function resolveFeaturedImage(post: any, rawContent: string): string {
+  const media = post?._embedded?.["wp:featuredmedia"]?.[0];
+  const embeddedUrl =
+    media?.source_url ||
+    media?.media_details?.sizes?.full?.source_url ||
+    media?.media_details?.sizes?.large?.source_url;
+
+  if (embeddedUrl) return embeddedUrl;
+
+  const contentImgs = extractImagesFromHtml(rawContent);
+  if (contentImgs.length > 0) return contentImgs[0];
+
+  return "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80";
+}
+
 function mapPostToArticle(post: any): ArticleItem {
   const title = cleanText(post?.title?.rendered ?? "Sin título");
   const rawContent = post?.content?.rendered ?? "";
@@ -161,10 +183,7 @@ function mapPostToArticle(post: any): ArticleItem {
   const excerpt = rawExcerpt || body[0] || "";
 
   const media = post?._embedded?.["wp:featuredmedia"]?.[0];
-  const image =
-    media?.source_url ||
-    "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80";
-
+  const image = resolveFeaturedImage(post, rawContent);
   const galleryImages = extractGalleryImages(rawContent, image);
 
   const authorName = post?._embedded?.author?.[0]?.name || "SOY";
