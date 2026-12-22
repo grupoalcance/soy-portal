@@ -56,35 +56,85 @@ function htmlToParagraphs(html = ""): string[] {
   return plain ? [plain] : [];
 }
 
-function extractGalleryImages(html = "", featuredImage = ""): string[] {
-  if (!html) return [];
+function normalizeImageKey(url = ""): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/-\d+x\d+(?=\.[a-z0-9]+(?:\?.*)?$)/i, "")
+    .replace(/-scaled(?=\.[a-z0-9]+(?:\?.*)?$)/i, "")
+    .split("?")[0]
+    .toLowerCase();
+}
 
-  const galleryBlocks = [
-    ...html.matchAll(
-      /<(?:figure|div)[^>]*class="[^"]*(?:wp-block-gallery|gallery|slider|carousel|swiper|metaslider|nivoSlider|soliloquy)[^"]*"[^>]*>([\s\S]*?)<\/(?:figure|div)>/gi,
-    ),
-  ];
-
-  const sourceHtml =
-    galleryBlocks.length > 0
-      ? galleryBlocks.map((match) => match[1]).join("\n")
-      : html;
-
-  const imgMatches = [
-    ...sourceHtml.matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi),
-  ];
-  const urls: string[] = [];
-
-  for (const match of imgMatches) {
-    const rawUrl = decodeHtmlEntities(match[1] || "").trim();
-    if (!rawUrl || rawUrl.startsWith("data:")) continue;
-    if (featuredImage && rawUrl === featuredImage) continue;
-    if (!urls.includes(rawUrl)) {
-      urls.push(rawUrl);
+function pickImageUrlFromTag(imgTag = ""): string {
+  const attrs = ["data-full-url", "data-orig-file", "data-src", "data-lazy-src", "src"];
+  for (const attr of attrs) {
+    const match = imgTag.match(new RegExp(`${attr}=["']([^"']+)["']`, "i"));
+    if (match?.[1]) {
+      const candidate = decodeHtmlEntities(match[1]).trim();
+      if (candidate && !candidate.startsWith("data:")) {
+        return candidate;
+      }
     }
   }
 
+  const srcsetMatch = imgTag.match(/srcset=["']([^"']+)["']/i);
+  if (srcsetMatch?.[1]) {
+    const entries = srcsetMatch[1]
+      .split(",")
+      .map((part) => part.trim().split(/\s+/))
+      .filter((parts) => parts[0]);
+    if (entries.length > 0) {
+      return decodeHtmlEntities(entries[entries.length - 1][0]).trim();
+    }
+  }
+
+  return "";
+}
+
+function extractImagesFromHtml(html = "", featuredImage = ""): string[] {
+  if (!html) return [];
+
+  const featuredKey = featuredImage ? normalizeImageKey(featuredImage) : "";
+  const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  const urls: string[] = [];
+  const seen = new Set<string>();
+
+  for (const tag of imgTags) {
+    const url = pickImageUrlFromTag(tag);
+    if (!url) continue;
+
+    const key = normalizeImageKey(url);
+    if (!key || seen.has(key)) continue;
+    if (featuredKey && key === featuredKey) continue;
+
+    seen.add(key);
+    urls.push(url);
+  }
+
   return urls;
+}
+
+function extractGalleryImages(html = "", featuredImage = ""): string[] {
+  if (!html) return [];
+
+  // 1. Intenta capturar bloques de galería de Gutenberg / WP (incluyendo anidados)
+  const galleryMatches = [
+    ...html.matchAll(
+      /<(?:figure|div)[^>]*class="[^"]*(?:wp-block-gallery|wp-block-jetpack-tiled-gallery|gallery|slider|carousel|swiper|metaslider)[^"]*"[^>]*>([\s\S]*?)<\/(?:figure|div)>/gi,
+    ),
+  ];
+
+  const galleryHtml = galleryMatches.map((m) => m[1]).join("\n");
+  const fromGallery = extractImagesFromHtml(galleryHtml, featuredImage);
+
+  if (fromGallery.length > 1) {
+    return fromGallery;
+  }
+
+  // 2. Respaldo: si no detectó múltiples en el bloque, toma todas las imágenes del cuerpo
+  const fromContent = extractImagesFromHtml(html, featuredImage);
+  return fromContent.length > 0 ? fromContent : fromGallery;
 }
 
 function formatSpanishDate(isoDate = ""): string {
