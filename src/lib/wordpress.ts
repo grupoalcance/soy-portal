@@ -31,6 +31,8 @@ function stripHtml(html = ""): string {
 
 function decodeHtmlEntities(text = ""): string {
   return text
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&hellip;|&#8230;/g, "…")
     .replace(/&#8217;/g, "’")
     .replace(/&#8216;/g, "‘")
     .replace(/&#8220;/g, "“")
@@ -39,12 +41,17 @@ function decodeHtmlEntities(text = ""): string {
     .replace(/&#8212;/g, "—")
     .replace(/&#038;|&amp;/g, "&")
     .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#039;/g, "'")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
 function cleanText(html = ""): string {
-  return decodeHtmlEntities(stripHtml(html));
+  return decodeHtmlEntities(stripHtml(html))
+    .replace(/\s*\[(?:\d+(?:\s*,\s*\d+)*)\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function htmlToParagraphs(html = ""): string[] {

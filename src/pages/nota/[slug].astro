@@ -26,6 +26,16 @@ const article: ArticleItem =
 const related = allArticles.filter((a) => a.slug !== article.slug).slice(0, 4);
 const sidebarItems = allArticles.slice(0, 4);
 const gallerySlides = article.galleryImages ?? [];
+
+const siteOrigin = (
+  Astro.site?.toString() || "https://revistasoy.com.mx"
+).replace(/\/+$/, "");
+const shareUrl = `${siteOrigin}/nota/${article.slug}/`;
+const shareText = `${article.title} — Revista SOY`;
+
+const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
 ---
 
 <MainLayout title={`${article.title} | SOY`} description={article.excerpt}>
@@ -216,19 +226,25 @@ const gallerySlides = article.galleryImages ?? [];
           </span>
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-white">
             <a
-              href="#facebook"
+              href={facebookShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               class="bg-[#3b5998] hover:opacity-90 px-3 py-1.5 rounded-xs transition-opacity"
             >
               Facebook
             </a>
             <a
-              href="#x"
+              href={xShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               class="bg-black hover:opacity-90 px-3 py-1.5 rounded-xs transition-opacity"
             >
               X
             </a>
             <a
-              href="#whatsapp"
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               class="bg-[#25d366] hover:opacity-90 px-3 py-1.5 rounded-xs transition-opacity"
             >
               WhatsApp
