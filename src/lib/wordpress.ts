@@ -31,6 +31,7 @@ function stripHtml(html = ""): string {
 
 function decodeHtmlEntities(text = ""): string {
   return text
+    .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&hellip;|&#8230;/g, "…")
     .replace(/&#8217;/g, "’")
     .replace(/&#8216;/g, "‘")
@@ -47,7 +48,10 @@ function decodeHtmlEntities(text = ""): string {
 }
 
 function cleanText(html = ""): string {
-  return decodeHtmlEntities(stripHtml(html)).replace(/\s+/g, " ").trim();
+  return decodeHtmlEntities(stripHtml(html))
+    .replace(/\s*\[(?:\d+(?:\s*,\s*\d+)*)\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function htmlToParagraphs(html = ""): string[] {
